@@ -1,0 +1,13 @@
+# AetherLoom v1.0.0 — Build 20261207_1140 | Last Modified: 2026-12-07 11:40 HKT | File: backend/wrangler.toml
+name = "aetherloom-sky-plaza"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[durable_objects]
+bindings = [
+  { name = "AETHER_PLAZA_ROOM", class_name = "AetherPlazaRoom" }
+]
+
+[[migrations]]
+tag = "v1"
+new_classes = ["AetherPlazaRoom"]
