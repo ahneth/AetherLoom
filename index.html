@@ -1,0 +1,366 @@
+<!-- AetherLoom v1.0.0 — Build 20261207_1140 | Last Modified: 2026-12-07 11:40 HKT | File: index.html | Author: Kai Lindqvist (17) & Elena Park (16) | Approved by: Victor Lin (03), Ronan Sterling-Kwan (15) & Aria Vance-Sato (14) | Sprint: APPROVED_SPRINT_20261205_071 (AL-1001..AL-1005) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AetherLoom v1.0.0 — 3D / WebXR Sky-Island Sandbox</title>
+  <link id="alFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23facc15%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpolygon%20points%3D%2232%2C4%2058%2C26%2032%2C60%206%2C26%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%230f172a%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%2232%2C14%2046%2C26%2032%2C46%2018%2C26%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.85%22%2F%3E%3C%2Fsvg%3E" />
+  <link rel="stylesheet" href="css/aetherloom.css" />
+</head>
+<body>
+  <div id="alAppShell" class="al-app-shell">
+    <!-- 3D / WebXR Sunlit Kinetic-Origami Sky-Island Canvas -->
+    <canvas id="alViewportCanvas" class="al-viewport-canvas" width="1280" height="720" aria-label="AetherLoom 3D Sky-Island Viewport"></canvas>
+    <!-- Dynamic VR Comfort Peripheral Vignette -->
+    <div id="alComfortVignette" class="al-comfort-vignette" aria-hidden="true"></div>
+
+    <!-- Top Minimal-Word Diegetic HUD Bar (2-3 Word Labels) -->
+    <header class="al-hud-top" role="banner">
+      <div class="al-brand-pill">
+        <span class="al-brand-gem" aria-hidden="true">🪁</span>
+        <span class="al-brand-title">AetherLoom</span>
+        <span id="alVersionPill" class="al-chip-muted">v1.0.0</span>
+        <span id="alSoloStatusPill" class="al-chip-honest" aria-live="polite">Solo Sky • 0 Bots</span>
+      </div>
+      <nav class="al-hud-nav" role="navigation" aria-label="Primary Modes">
+        <button id="btnModeExplore" type="button" class="al-pill-btn al-btn-active" aria-pressed="true">🧭 Explore</button>
+        <button id="btnModeMissions" type="button" class="al-pill-btn" aria-pressed="false">🎯 Missions</button>
+        <button id="btnModeBuilder" type="button" class="al-pill-btn" aria-pressed="false">🏗️ Build</button>
+        <button id="btnModeSocial" type="button" class="al-pill-btn" aria-pressed="false">👋 Plaza</button>
+        <button id="btnModeArena" type="button" class="al-pill-btn" aria-pressed="false">🏆 Arena</button>
+        <button id="btnModeClans" type="button" class="al-pill-btn" aria-pressed="false">🛡️ Clans</button>
+        <button id="btnModePass" type="button" class="al-pill-btn al-btn-gold" aria-pressed="false">✨ Pass</button>
+        <button id="btnModeWardrobe" type="button" class="al-pill-btn" aria-pressed="false">👕 Wardrobe</button>
+        <button id="btnEnterVr" type="button" class="al-pill-btn al-btn-vr">🥽 Enter VR</button>
+        <button id="btnOpenComfort" type="button" class="al-pill-btn" aria-expanded="false">🛡️ VR Comfort</button>
+      </nav>
+    </header>
+
+    <!-- Floating Telemetry Strip (Minimal Diegetic Readout) -->
+    <div class="al-telemetry-strip" role="status" aria-live="polite">
+      <span id="alIslandBadge" class="al-stat-pill">🏝️ Solar Plaza</span>
+      <span id="alAltitudeBadge" class="al-stat-pill">⬆️ 0m</span>
+      <span id="alGearActiveBadge" class="al-stat-pill">🪽 Glider Wings</span>
+      <span id="alRingsBadge" class="al-stat-pill">✨ 0/6 Rings</span>
+      <span id="alThreadBadge" class="al-stat-pill">🧵 0 Thread</span>
+      <span id="alMissionActiveBadge" class="al-stat-pill">🎯 Free Explore</span>
+    </div>
+
+    <!-- Bottom-Left & Bottom-Right Mobile / Desktop Action Controls (Explore Mode) -->
+    <div id="alExploreHudControls" class="al-explore-controls">
+      <div class="al-stick-cluster">
+        <div id="alStickMove" class="al-joystick-pad" role="group" aria-label="Move Joystick">
+          <div id="alStickMoveKnob" class="al-joystick-knob"></div>
+        </div>
+        <div class="al-dpad-quick">
+          <button id="btnSnapTurnLeft" type="button" class="al-mini-btn" aria-label="Snap Turn Left">↺ Turn L</button>
+          <button id="btnSnapTurnRight" type="button" class="al-mini-btn" aria-label="Snap Turn Right">↻ Turn R</button>
+        </div>
+      </div>
+
+      <div class="al-action-cluster">
+        <button id="btnActionJump" type="button" class="al-action-btn al-btn-gold">⬆️ Jump</button>
+        <button id="btnActionGlide" type="button" class="al-action-btn al-btn-cyan" aria-pressed="false">🪂 Glide</button>
+        <button id="btnActionJumpPad" type="button" class="al-action-btn al-btn-emerald">⚡ Jump Pad</button>
+        <button id="btnResetIsland" type="button" class="al-mini-btn">🏝️ Recenter</button>
+      </div>
+    </div>
+
+    <!-- THE LOOM WARDROBE (AL-1003: Real-Time 360° Turntable 3D Avatar, Fashion & Gear Studio) -->
+    <aside id="alWardrobeDrawer" class="al-wardrobe-drawer" role="region" aria-label="The Loom Wardrobe" hidden>
+      <div class="al-drawer-head">
+        <div>
+          <h2 class="al-drawer-title">👕 Loom Wardrobe</h2>
+          <span class="al-drawer-sub">360° Studio • Zero PII • Zero Loot Boxes</span>
+        </div>
+        <div class="al-pill-row">
+          <button id="btnTurntableSpin" type="button" class="al-mini-btn" aria-pressed="true">🔄 Spin: ON</button>
+          <button id="btnCloseWardrobe" type="button" class="al-mini-btn">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Silhouette</div>
+        <div class="al-pill-row">
+          <button id="btnSilSleek" type="button" class="al-opt-btn" aria-pressed="true">✨ Sleek</button>
+          <button id="btnSilAthletic" type="button" class="al-opt-btn" aria-pressed="false">⚡ Athletic</button>
+          <button id="btnSilTall" type="button" class="al-opt-btn" aria-pressed="false">🌿 Tall</button>
+          <button id="btnSilCompact" type="button" class="al-opt-btn" aria-pressed="false">🪁 Compact</button>
+        </div>
+      </div>
+
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Hair &amp; Visor</div>
+        <div class="al-pill-row">
+          <button id="btnHairOrigami" type="button" class="al-opt-btn" aria-pressed="true">📐 Origami</button>
+          <button id="btnHairSolar" type="button" class="al-opt-btn" aria-pressed="false">☀️ Solar Bob</button>
+          <button id="btnHairWind" type="button" class="al-opt-btn" aria-pressed="false">🌬️ Wind</button>
+          <button id="btnHairPrism" type="button" class="al-opt-btn" aria-pressed="false">💎 Prism</button>
+        </div>
+        <div class="al-pill-row" style="margin-top:6px;">
+          <button id="btnVisorCyan" type="button" class="al-opt-btn" aria-pressed="true">🕶️ Cyan</button>
+          <button id="btnVisorGold" type="button" class="al-opt-btn" aria-pressed="false">🕶️ Gold</button>
+          <button id="btnVisorNeon" type="button" class="al-opt-btn" aria-pressed="false">🕶️ Neon</button>
+          <button id="btnVisorClear" type="button" class="al-opt-btn" aria-pressed="false">🕶️ Clear</button>
+        </div>
+      </div>
+
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Solarpunk Dye &amp; Cape</div>
+        <div class="al-pill-row">
+          <button id="btnDyeSolarGold" type="button" class="al-opt-btn" aria-pressed="true">🟡 Solar Gold</button>
+          <button id="btnDyeAetherCyan" type="button" class="al-opt-btn" aria-pressed="false">🔵 Aether Cyan</button>
+          <button id="btnDyeOrigamiCoral" type="button" class="al-opt-btn" aria-pressed="false">🟠 Coral</button>
+          <button id="btnDyeVerdantMoss" type="button" class="al-opt-btn" aria-pressed="false">🟢 Moss</button>
+          <button id="btnDyePrismViolet" type="button" class="al-opt-btn" aria-pressed="false">🟣 Violet</button>
+          <button id="btnToggleCape" type="button" class="al-opt-btn" aria-pressed="true">🧣 Cape: ON</button>
+        </div>
+      </div>
+
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Traversal Gear</div>
+        <div class="al-pill-row">
+          <button id="btnGearGlider" type="button" class="al-opt-btn" aria-pressed="true">🪽 Glider</button>
+          <button id="btnGearHoverboard" type="button" class="al-opt-btn" aria-pressed="false">🛹 Hoverboard</button>
+          <button id="btnGearGrapple" type="button" class="al-opt-btn" aria-pressed="false">🪝 Grapple</button>
+          <button id="btnGearStaff" type="button" class="al-opt-btn" aria-pressed="false">🪄 Light-Staff</button>
+        </div>
+      </div>
+
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Aether Thread Unlocks (Zero P2W)</div>
+        <div class="al-pill-row">
+          <button id="btnUnlockCapeSolar" type="button" class="al-opt-btn">✨ Solar Trim (50🧵)</button>
+          <button id="btnUnlockCapePrism" type="button" class="al-opt-btn">💎 Prism Trim (100🧵)</button>
+          <button id="btnUnlockTrailSun" type="button" class="al-opt-btn">☀️ Sun Trail (50🧵)</button>
+          <button id="btnUnlockTrailSparks" type="button" class="al-opt-btn">⚡ Spark Trail (100🧵)</button>
+        </div>
+      </div>
+
+      <div class="al-drawer-foot">
+        <button id="btnSaveWardrobe" type="button" class="al-pill-btn al-btn-active">💾 Save Look</button>
+        <button id="btnResetWardrobe" type="button" class="al-mini-btn">↺ Reset</button>
+      </div>
+    </aside>
+
+    <!-- AL-1101: 3 Playable 3D Solo Missions Drawer -->
+    <aside id="alMissionsDrawer" class="al-wardrobe-drawer" role="region" aria-label="3D Missions" hidden>
+      <div class="al-drawer-head">
+        <div>
+          <h2 class="al-drawer-title">🎯 3D Missions</h2>
+          <span class="al-drawer-sub">Glowing Beacons • Earn Aether Thread</span>
+        </div>
+        <button id="btnCloseMissions" type="button" class="al-mini-btn">✕ Close</button>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Select Mission</div>
+        <div class="al-pill-row">
+          <button id="btnStartMissionGlider" type="button" class="al-opt-btn">🪂 Glider Run (+60🧵)</button>
+          <button id="btnStartMissionPrism" type="button" class="al-opt-btn">💎 Prism Puzzle (+75🧵)</button>
+          <button id="btnStartMissionParkour" type="button" class="al-opt-btn">⛰️ Vista Trial (+90🧵)</button>
+        </div>
+      </div>
+      <div id="alMissionProgressText" class="al-xr-status" role="status">🎯 Pick a mission to light 3D beacon trails</div>
+      <div class="al-drawer-foot">
+        <button id="btnAdvanceMissionBeacon" type="button" class="al-pill-btn al-btn-active">✨ Hit Beacon</button>
+        <button id="btnAbortMission" type="button" class="al-mini-btn">✕ Stop</button>
+      </div>
+    </aside>
+
+    <!-- AL-1102: Loomcraft Snap-Together 3D World Builder Drawer -->
+    <aside id="alBuilderDrawer" class="al-wardrobe-drawer" role="region" aria-label="Loomcraft 3D Builder" hidden>
+      <div class="al-drawer-head">
+        <div>
+          <h2 class="al-drawer-title">🏗️ Loomcraft</h2>
+          <span id="alBuilderCountText" class="al-drawer-sub">0/64 Pieces • JSON Blueprints</span>
+        </div>
+        <button id="btnCloseBuilder" type="button" class="al-mini-btn">✕ Close</button>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">3D Modular Pieces</div>
+        <div class="al-pill-row">
+          <button id="btnPiecePlatform" type="button" class="al-opt-btn" aria-pressed="true">🟦 Platform</button>
+          <button id="btnPieceArch" type="button" class="al-opt-btn" aria-pressed="false">⛩️ Origami Arch</button>
+          <button id="btnPieceLantern" type="button" class="al-opt-btn" aria-pressed="false">🏮 Lantern</button>
+          <button id="btnPieceBouncePad" type="button" class="al-opt-btn" aria-pressed="false">⚡ Bounce Pad</button>
+          <button id="btnPieceZipAnchor" type="button" class="al-opt-btn" aria-pressed="false">🪝 Zip Anchor</button>
+        </div>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Place &amp; Transform</div>
+        <div class="al-pill-row">
+          <button id="btnPlacePiece" type="button" class="al-pill-btn al-btn-active">➕ Place Piece</button>
+          <button id="btnRotatePiece" type="button" class="al-opt-btn">🔄 Rotate 45°</button>
+          <button id="btnUndoPiece" type="button" class="al-mini-btn">🗑️ Undo</button>
+        </div>
+      </div>
+      <div class="al-drawer-foot">
+        <button id="btnSaveBlueprint" type="button" class="al-opt-btn">💾 Save JSON</button>
+        <button id="btnLoadBlueprint" type="button" class="al-opt-btn">📥 Load JSON</button>
+        <button id="btnClearBlueprint" type="button" class="al-mini-btn">↺ Clear</button>
+      </div>
+    </aside>
+
+    <!-- AL-1201 & AL-1202: Multiplayer Sky-Plaza, 3D Emote Wheel & Pose Photo Booth -->
+    <aside id="alSocialDrawer" class="al-wardrobe-drawer" role="region" aria-label="Sky-Plaza Social & Emotes" hidden>
+      <div class="al-drawer-head">
+        <div>
+          <h2 class="al-drawer-title">👋 Sky-Plaza</h2>
+          <span id="alPlazaRoomStatusText" class="al-drawer-sub">Solo Sky • 0 Bots</span>
+        </div>
+        <button id="btnCloseSocial" type="button" class="al-mini-btn">✕ Close</button>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">3D Emote Wheel</div>
+        <div class="al-pill-row">
+          <button id="btnEmoteWave" type="button" class="al-opt-btn" aria-pressed="true">👋 Wave</button>
+          <button id="btnEmoteCheer" type="button" class="al-opt-btn" aria-pressed="false">🎉 Cheer</button>
+          <button id="btnEmoteDance" type="button" class="al-opt-btn" aria-pressed="false">💃 Dance</button>
+          <button id="btnEmoteSalute" type="button" class="al-opt-btn" aria-pressed="false">🪁 Salute</button>
+        </div>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Pose Photo Booth (Zero PII)</div>
+        <div class="al-pill-row">
+          <button id="btnCapturePosePhoto" type="button" class="al-pill-btn al-btn-active">📸 Pose Photo</button>
+          <span id="alPoseCountText" class="al-stat-pill">📸 0 Photos</span>
+        </div>
+      </div>
+      <div class="al-drawer-foot">
+        <button id="btnConnectPlazaWs" type="button" class="al-opt-btn">🌐 Connect Plaza</button>
+        <button id="btnDisconnectPlazaWs" type="button" class="al-mini-btn">⚪ Solo Mode</button>
+      </div>
+    </aside>
+
+    <!-- AL-1203: Competitive Arenas (Sky-Drift Race & 90s Loom-Build Speed Duel) -->
+    <aside id="alArenaDrawer" class="al-wardrobe-drawer" role="region" aria-label="Competitive Arenas" hidden>
+      <div class="al-drawer-head">
+        <div>
+          <h2 class="al-drawer-title">🏆 Sky Arenas</h2>
+          <span class="al-drawer-sub">Non-Violent • Zero P2W</span>
+        </div>
+        <button id="btnCloseArena" type="button" class="al-mini-btn">✕ Close</button>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Sky-Drift Race (5 Rings)</div>
+        <div class="al-pill-row">
+          <button id="btnStartSkyDriftRace" type="button" class="al-opt-btn">🏁 Start Race</button>
+          <button id="btnHitRaceCheckpoint" type="button" class="al-pill-btn al-btn-active">✨ Hit Ring</button>
+        </div>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Loom-Build Speed Duel (90s)</div>
+        <div class="al-pill-row">
+          <button id="btnStartBuildDuel" type="button" class="al-opt-btn">🏗️ Start Duel</button>
+          <button id="btnVoteBuildDuel" type="button" class="al-opt-btn">👍 Peer Vote</button>
+          <button id="btnFinishArenaMatch" type="button" class="al-mini-btn">🏅 Finish</button>
+        </div>
+      </div>
+      <div id="alArenaStatusText" class="al-xr-status" role="status">🏆 Ready for Sky-Drift Race or 90s Build Duel</div>
+    </aside>
+
+    <!-- AL-1301 & AL-1302: Clans ("Weaves") & Collective Clan World Wonders Drawer -->
+    <aside id="alClansDrawer" class="al-wardrobe-drawer" role="region" aria-label="Clans and World Wonders" hidden>
+      <div class="al-drawer-head">
+        <div>
+          <h2 class="al-drawer-title">🛡️ Clan Weaves</h2>
+          <span id="alClanStatusSub" class="al-drawer-sub">SOLAR • 1/30 Members • 0 Bots</span>
+        </div>
+        <button id="btnCloseClans" type="button" class="al-mini-btn">✕ Close</button>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Join Preset Weave (Zero PII)</div>
+        <div class="al-pill-row">
+          <button id="btnClanSolar" type="button" class="al-opt-btn" aria-pressed="true">☀️ SOLAR</button>
+          <button id="btnClanOrigami" type="button" class="al-opt-btn" aria-pressed="false">🕊️ ORIGAMI</button>
+          <button id="btnClanPrism" type="button" class="al-opt-btn" aria-pressed="false">💎 PRISM</button>
+          <button id="btnClanCloud" type="button" class="al-opt-btn" aria-pressed="false">☁️ CLOUD</button>
+        </div>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Clan Emblem &amp; Cape Banner</div>
+        <div class="al-pill-row">
+          <button id="btnEmblemSun" type="button" class="al-opt-btn" aria-pressed="true">☀️ Sun</button>
+          <button id="btnEmblemCrane" type="button" class="al-opt-btn" aria-pressed="false">🕊️ Crane</button>
+          <button id="btnEmblemStar" type="button" class="al-opt-btn" aria-pressed="false">💎 Star</button>
+          <button id="btnBannerGold" type="button" class="al-opt-btn" aria-pressed="true">🟡 Silk</button>
+          <button id="btnBannerCyan" type="button" class="al-opt-btn" aria-pressed="false">🔵 Weave</button>
+        </div>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Collective World Wonders (50🧵/Stage)</div>
+        <div class="al-pill-row">
+          <button id="btnContribObservatory" type="button" class="al-opt-btn">🔭 Observatory (+50🧵)</button>
+          <button id="btnContribColosseum" type="button" class="al-opt-btn">🏛️ Colosseum (+50🧵)</button>
+          <button id="btnContribSkyBridge" type="button" class="al-opt-btn">🌉 Sky-Bridge (+50🧵)</button>
+        </div>
+      </div>
+      <div id="alClanWondersStatusText" class="al-xr-status" role="status">🏛️ Wonders Completed: 0/3</div>
+      <div class="al-drawer-foot">
+        <button id="btnEnterClanIsland" type="button" class="al-pill-btn al-btn-active">🏝️ Clan Island</button>
+      </div>
+    </aside>
+
+    <!-- AL-1303: Ethical Creator Pass Showcase ($4.99/mo Cosmetic-Only Preview Shell — Zero P2W, Zero Loot Boxes) -->
+    <aside id="alPassDrawer" class="al-wardrobe-drawer" role="region" aria-label="Ethical Creator Pass Preview" hidden>
+      <div class="al-drawer-head">
+        <div>
+          <h2 class="al-drawer-title">✨ Creator Pass</h2>
+          <span class="al-drawer-sub">$4.99/mo Preview • Cosmetic Only • Zero P2W</span>
+        </div>
+        <button id="btnClosePass" type="button" class="al-mini-btn">✕ Close</button>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Seasonal Cosmetic Preview (No Loot Boxes)</div>
+        <div class="al-pill-row">
+          <button id="btnPreviewPassSolar" type="button" class="al-opt-btn" aria-pressed="true">☀️ Solar Couture</button>
+          <button id="btnPreviewPassOrigami" type="button" class="al-opt-btn" aria-pressed="false">🪁 Origami Drift</button>
+          <button id="btnPreviewPassPrism" type="button" class="al-opt-btn" aria-pressed="false">💎 Prism Gala</button>
+        </div>
+      </div>
+      <div id="alPassPreviewStatusText" class="al-xr-status" role="status">✨ Preview Only — 0 Gameplay Power • 0 External Webhooks</div>
+    </aside>
+
+    <!-- VR Comfort & Safety Panel (AL-1002 & AL-1004) -->
+    <div id="alComfortModal" class="al-comfort-modal" role="dialog" aria-modal="true" aria-labelledby="alComfortTitle" hidden>
+      <div class="al-drawer-head">
+        <h2 id="alComfortTitle" class="al-drawer-title">🛡️ VR Comfort</h2>
+        <button id="btnCloseComfort" type="button" class="al-mini-btn">✕ Close</button>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Turn Mode</div>
+        <div class="al-pill-row">
+          <button id="btnTurnSnap30" type="button" class="al-opt-btn" aria-pressed="true">30° Snap</button>
+          <button id="btnTurnSnap45" type="button" class="al-opt-btn" aria-pressed="false">45° Snap</button>
+          <button id="btnTurnSmooth" type="button" class="al-opt-btn" aria-pressed="false">Smooth</button>
+        </div>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Motion Safety</div>
+        <div class="al-pill-row">
+          <button id="btnToggleVignette" type="button" class="al-opt-btn" aria-pressed="true">👁️ Vignette: ON</button>
+          <button id="btnToggleReducedMotion" type="button" class="al-opt-btn" aria-pressed="false">✨ Motion: Full</button>
+        </div>
+      </div>
+      <div id="alXrStatusReadout" class="al-xr-status" role="status">🥽 WebXR Ready • Desktop &amp; Mobile Parity</div>
+    </div>
+
+    <div id="alToast" class="al-toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="js/version.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/xr.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/missions.js"></script>
+  <script src="js/builder.js"></script>
+  <script src="js/multiplayer.js"></script>
+  <script src="js/social.js"></script>
+  <script src="js/arena.js"></script>
+  <script src="js/clans.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
