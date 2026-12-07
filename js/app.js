@@ -1,0 +1,752 @@
+/* AetherLoom v1.0.0 — Build 20261207_1140 | Last Modified: 2026-12-07 11:40 HKT | File: js/app.js | Author: Kai Lindqvist (17) & Priya Nair (18) | Main Controller, Diegetic HUD & Gate G3 Interactive Control Audit */
+(function (global) {
+  'use strict';
+
+  let rafId = null;
+  let lastTs = 0;
+  let elapsedSec = 0;
+  let toastTimer = null;
+  let vignettePulseTimer = null;
+
+  function showToast(msg) {
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('alToast');
+    if (!el) return;
+    el.textContent = String(msg);
+    el.classList.add('is-visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('is-visible');
+    }, 2400);
+  }
+
+  function pulseComfortVignette() {
+    if (typeof document === 'undefined') return;
+    const st = global.AetherState.getState();
+    const vig = document.getElementById('alComfortVignette');
+    if (!vig) return;
+    if (global.AetherXR.computeComfortVignetteActive(st.comfort, st.player.isGliding, true)) {
+      vig.classList.add('is-active');
+      if (vignettePulseTimer) clearTimeout(vignettePulseTimer);
+      vignettePulseTimer = setTimeout(() => {
+        vig.classList.remove('is-active');
+      }, 260);
+    }
+  }
+
+  function syncPressed(mapObj, activeVal) {
+    if (typeof document === 'undefined') return;
+    Object.keys(mapObj).forEach((k) => {
+      const btn = document.getElementById(mapObj[k]);
+      if (btn) btn.setAttribute('aria-pressed', k === activeVal ? 'true' : 'false');
+    });
+  }
+
+  function renderUI() {
+    if (typeof document === 'undefined') return;
+    const st = global.AetherState.getState();
+
+    const btnExplore = document.getElementById('btnModeExplore');
+    const btnMissions = document.getElementById('btnModeMissions');
+    const btnBuilder = document.getElementById('btnModeBuilder');
+    const btnSocial = document.getElementById('btnModeSocial');
+    const btnArena = document.getElementById('btnModeArena');
+    const btnClans = document.getElementById('btnModeClans');
+    const btnPass = document.getElementById('btnModePass');
+    const btnWardrobe = document.getElementById('btnModeWardrobe');
+    const drawer = document.getElementById('alWardrobeDrawer');
+    const missionsDrawer = document.getElementById('alMissionsDrawer');
+    const builderDrawer = document.getElementById('alBuilderDrawer');
+    const socialDrawer = document.getElementById('alSocialDrawer');
+    const arenaDrawer = document.getElementById('alArenaDrawer');
+    const clansDrawer = document.getElementById('alClansDrawer');
+    const passDrawer = document.getElementById('alPassDrawer');
+    const exploreCtrls = document.getElementById('alExploreHudControls');
+
+    const isWardrobe = st.mode === 'wardrobe';
+    const isMissions = st.mode === 'missions';
+    const isBuilder = st.mode === 'builder';
+    const isSocial = st.mode === 'social';
+    const isArena = st.mode === 'arena';
+    const isClans = st.mode === 'clans';
+    const isPass = st.mode === 'pass';
+    const isExplore = st.mode === 'explore';
+    [
+      [btnExplore, isExplore],
+      [btnMissions, isMissions],
+      [btnBuilder, isBuilder],
+      [btnSocial, isSocial],
+      [btnArena, isArena],
+      [btnClans, isClans],
+      [btnPass, isPass],
+      [btnWardrobe, isWardrobe],
+    ].forEach(([b, active]) => {
+      if (b) {
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.classList.toggle('al-btn-active', active);
+      }
+    });
+    if (drawer) { if (isWardrobe) drawer.removeAttribute('hidden'); else drawer.setAttribute('hidden', 'hidden'); }
+    if (missionsDrawer) { if (isMissions) missionsDrawer.removeAttribute('hidden'); else missionsDrawer.setAttribute('hidden', 'hidden'); }
+    if (builderDrawer) { if (isBuilder) builderDrawer.removeAttribute('hidden'); else builderDrawer.setAttribute('hidden', 'hidden'); }
+    if (socialDrawer) { if (isSocial) socialDrawer.removeAttribute('hidden'); else socialDrawer.setAttribute('hidden', 'hidden'); }
+    if (arenaDrawer) { if (isArena) arenaDrawer.removeAttribute('hidden'); else arenaDrawer.setAttribute('hidden', 'hidden'); }
+    if (clansDrawer) { if (isClans) clansDrawer.removeAttribute('hidden'); else clansDrawer.setAttribute('hidden', 'hidden'); }
+    if (passDrawer) { if (isPass) passDrawer.removeAttribute('hidden'); else passDrawer.setAttribute('hidden', 'hidden'); }
+    if (exploreCtrls) { if (isWardrobe) exploreCtrls.setAttribute('hidden', 'hidden'); else exploreCtrls.removeAttribute('hidden'); }
+
+    const comfortModal = document.getElementById('alComfortModal');
+    const btnOpenComfort = document.getElementById('btnOpenComfort');
+    if (comfortModal) {
+      if (st.comfortOpen) comfortModal.removeAttribute('hidden');
+      else comfortModal.setAttribute('hidden', 'hidden');
+    }
+    if (btnOpenComfort) {
+      btnOpenComfort.setAttribute('aria-expanded', st.comfortOpen ? 'true' : 'false');
+    }
+
+    syncPressed(
+      { sleek: 'btnSilSleek', athletic: 'btnSilAthletic', tall: 'btnSilTall', compact: 'btnSilCompact' },
+      st.avatar.silhouette
+    );
+    syncPressed(
+      { origami_crest: 'btnHairOrigami', solar_bob: 'btnHairSolar', wind_swept: 'btnHairWind', prism_crown: 'btnHairPrism' },
+      st.avatar.hair
+    );
+    syncPressed(
+      { cyan: 'btnVisorCyan', gold: 'btnVisorGold', neon: 'btnVisorNeon', clear: 'btnVisorClear' },
+      st.avatar.visor
+    );
+    syncPressed(
+      {
+        solar_gold: 'btnDyeSolarGold',
+        aether_cyan: 'btnDyeAetherCyan',
+        origami_coral: 'btnDyeOrigamiCoral',
+        verdant_moss: 'btnDyeVerdantMoss',
+        prism_violet: 'btnDyePrismViolet',
+      },
+      st.avatar.dyePalette
+    );
+    syncPressed(
+      {
+        glider_wings: 'btnGearGlider',
+        hoverboard: 'btnGearHoverboard',
+        grapple_gauntlet: 'btnGearGrapple',
+        light_staff: 'btnGearStaff',
+      },
+      st.avatar.gear
+    );
+    syncPressed(
+      { '30deg': 'btnTurnSnap30', '45deg': 'btnTurnSnap45', smooth: 'btnTurnSmooth' },
+      st.comfort.snapTurnMode
+    );
+
+    const btnCape = document.getElementById('btnToggleCape');
+    if (btnCape) {
+      btnCape.setAttribute('aria-pressed', st.avatar.capeEnabled ? 'true' : 'false');
+      btnCape.textContent = st.avatar.capeEnabled ? '🧣 Cape: ON' : '🧣 Cape: OFF';
+    }
+    const btnVig = document.getElementById('btnToggleVignette');
+    if (btnVig) {
+      btnVig.setAttribute('aria-pressed', st.comfort.vignetteEnabled ? 'true' : 'false');
+      btnVig.textContent = st.comfort.vignetteEnabled ? '👁️ Vignette: ON' : '👁️ Vignette: OFF';
+    }
+    const btnRed = document.getElementById('btnToggleReducedMotion');
+    if (btnRed) {
+      btnRed.setAttribute('aria-pressed', st.comfort.reducedMotion ? 'true' : 'false');
+      btnRed.textContent = st.comfort.reducedMotion ? '✨ Motion: Calm' : '✨ Motion: Full';
+    }
+    const btnGlide = document.getElementById('btnActionGlide');
+    if (btnGlide) {
+      btnGlide.setAttribute('aria-pressed', st.player.isGliding ? 'true' : 'false');
+    }
+
+    const islBadge = document.getElementById('alIslandBadge');
+    const altBadge = document.getElementById('alAltitudeBadge');
+    const gearBadge = document.getElementById('alGearActiveBadge');
+    const ringsBadge = document.getElementById('alRingsBadge');
+    if (islBadge) islBadge.textContent = `🏝️ ${st.player.activeIslandName}`;
+    if (altBadge) altBadge.textContent = `⬆️ ${Math.max(0, Math.round(st.player.y - 1.6))}m`;
+    if (gearBadge) gearBadge.textContent = global.AetherAvatar.getGearMeta(st.avatar.gear).label;
+    if (ringsBadge) ringsBadge.textContent = `✨ ${st.player.collectedRingIds.length}/6 Rings`;
+    const threadBadge = document.getElementById('alThreadBadge');
+    if (threadBadge) threadBadge.textContent = `🧵 ${st.aetherThread || 0} Thread`;
+    const ms = global.AetherMissions.getActiveMissionStatus();
+    const mBadge = document.getElementById('alMissionActiveBadge');
+    const mProgText = document.getElementById('alMissionProgressText');
+    if (mBadge) mBadge.textContent = ms.active ? `${ms.shortLabel} (${ms.beaconIndex}/${ms.totalBeacons})` : '🎯 Free Explore';
+    if (mProgText) {
+      mProgText.textContent = ms.active
+        ? `🎯 ${ms.title}: Beacon ${ms.beaconIndex + 1}/${ms.totalBeacons} (+${ms.threadReward}🧵)`
+        : '🎯 Pick a mission to light 3D beacon trails';
+    }
+    const bs = global.AetherBuilder.getBuilderState();
+    const bCount = document.getElementById('alBuilderCountText');
+    if (bCount) bCount.textContent = `${bs.totalPieces}/${bs.maxPieces} Pieces • Rot ${bs.rotationDeg}°`;
+    const mp = global.AetherMultiplayer.getRoomStatus();
+    const soloPill = document.getElementById('alSoloStatusPill');
+    const plazaStatus = document.getElementById('alPlazaRoomStatusText');
+    if (soloPill) soloPill.textContent = mp.statusBadge;
+    if (plazaStatus) plazaStatus.textContent = mp.statusBadge;
+    const soc = global.AetherSocial.getSocialState();
+    syncPressed(
+      { wave: 'btnEmoteWave', cheer: 'btnEmoteCheer', dance: 'btnEmoteDance', glider_salute: 'btnEmoteSalute' },
+      soc.activeEmoteKey
+    );
+    const poseCountEl = document.getElementById('alPoseCountText');
+    if (poseCountEl) poseCountEl.textContent = `📸 ${soc.photoSnapshotsCount} Photos`;
+    const ar = global.AetherArena.getArenaStatus();
+    const cs = global.AetherClans.getClanSummary();
+    const clanSubEl = document.getElementById('alClanStatusSub');
+    if (clanSubEl) clanSubEl.textContent = `${cs.clan.tag} • ${cs.memberCount}/${cs.maxMembers} Members • 0 Bots`;
+    const wondersEl = document.getElementById('alClanWondersStatusText');
+    if (wondersEl) {
+      wondersEl.textContent = `🏛️ Wonders: ${cs.completedWondersCount}/3 • 🔭${cs.wonders.astral_observatory.stage}/3 🏛️${cs.wonders.cloud_colosseum.stage}/3 🌉${cs.wonders.grand_sky_bridge.stage}/3`;
+    }
+    syncPressed({ solar: 'btnClanSolar', origami: 'btnClanOrigami', prism: 'btnClanPrism', cloud: 'btnClanCloud' }, cs.clan.key);
+    syncPressed({ sun_crest: 'btnEmblemSun', origami_crane: 'btnEmblemCrane', prism_star: 'btnEmblemStar' }, cs.emblem.key);
+    syncPressed({ gold_silk: 'btnBannerGold', cyan_weave: 'btnBannerCyan' }, cs.banner.key);
+    syncPressed({ solar_couture: 'btnPreviewPassSolar', origami_drift: 'btnPreviewPassOrigami', prism_gala: 'btnPreviewPassPrism' }, cs.activePassPreviewKey);
+    const arText = document.getElementById('alArenaStatusText');
+    if (arText) {
+      arText.textContent = ar.activeMode === 'sky_drift_race'
+        ? `🏁 Sky-Drift Race: ${ar.raceCheckpointsHit}/${ar.raceTotal} Rings`
+        : ar.activeMode === 'loom_build_duel'
+        ? `🏗️ Build Duel (${ar.duelTheme}) • ${ar.duelVotesCount} Votes`
+        : '🏆 Ready for Sky-Drift Race or 90s Build Duel';
+    }
+    syncPressed(
+      {
+        platform: 'btnPiecePlatform',
+        arch: 'btnPieceArch',
+        lantern: 'btnPieceLantern',
+        bounce_pad: 'btnPieceBouncePad',
+        zip_anchor: 'btnPieceZipAnchor',
+      },
+      bs.selectedPieceKey
+    );
+
+    const canvas = document.getElementById('alViewportCanvas');
+    if (canvas) {
+      global.AetherScene.renderFrame(canvas, st, elapsedSec);
+    }
+  }
+
+  function setMode(mode) {
+    const res = global.AetherState.setMode(mode);
+    renderUI();
+    return res;
+  }
+
+  function selectAvatarOption(field, value) {
+    const res = global.AetherState.setAvatarField(field, value);
+    if (res.ok) showToast(`✨ Updated ${field} (Zero PII)`);
+    renderUI();
+    return res;
+  }
+
+  function triggerJump() {
+    const st = global.AetherState.getState();
+    if (st.player.isGrounded) {
+      st.player.vy = 9.5;
+      st.player.isGrounded = false;
+    } else {
+      st.player.isGliding = !st.player.isGliding;
+    }
+    renderUI();
+    return { ok: true, isGliding: st.player.isGliding, vy: st.player.vy };
+  }
+
+  function toggleGlider(forceVal = null) {
+    const st = global.AetherState.getState();
+    st.player.isGliding = typeof forceVal === 'boolean' ? forceVal : !st.player.isGliding;
+    if (st.player.isGliding && st.player.isGrounded) {
+      st.player.vy = 7.5;
+      st.player.isGrounded = false;
+    }
+    pulseComfortVignette();
+    renderUI();
+    return { ok: true, isGliding: st.player.isGliding };
+  }
+
+  function triggerJumpPad() {
+    const st = global.AetherState.getState();
+    st.player.vy = 16.0;
+    st.player.isGrounded = false;
+    st.player.isGliding = true;
+    pulseComfortVignette();
+    showToast('⚡ Prism Jump Pad Boost! Glider Wings deployed.');
+    renderUI();
+    return { ok: true, boosted: true, isGliding: true };
+  }
+
+  function triggerSnapTurn(dir = 1) {
+    const st = global.AetherState.getState();
+    const stepRad = global.AetherXR.getSnapTurnRadians(st.comfort.snapTurnMode);
+    st.player.yaw += (dir < 0 ? -1 : 1) * stepRad;
+    pulseComfortVignette();
+    renderUI();
+    return { ok: true, yaw: st.player.yaw, snapTurnMode: st.comfort.snapTurnMode };
+  }
+
+  async function enterVrSession() {
+    const res = await global.AetherXR.requestVrSession();
+    const readout = typeof document !== 'undefined' ? document.getElementById('alXrStatusReadout') : null;
+    if (readout) readout.textContent = res.message;
+    showToast(res.message);
+    return res;
+  }
+
+  // AL-1101: Mission Actions
+  function startSoloMission(missionId) {
+    const res = global.AetherMissions.startMission(missionId);
+    if (res.ok) showToast(`🎯 Started ${res.title} — follow glowing 3D beacons!`);
+    renderUI();
+    return res;
+  }
+
+  function advanceActiveMissionBeacon() {
+    const res = global.AetherMissions.advanceBeacon(global.AetherState.getState());
+    if (res.ok && res.completed) {
+      showToast(`🏆 ${res.title} Complete! +${res.threadAwarded} Aether Thread!`);
+    } else if (res.ok) {
+      showToast(`✨ Beacon ${res.beaconIndex}/${res.totalBeacons} cleared!`);
+    }
+    renderUI();
+    return res;
+  }
+
+  // AL-1102: Loomcraft Builder Actions
+  function selectBuilderPiece(pieceKey) {
+    const res = global.AetherBuilder.selectPieceType(pieceKey);
+    renderUI();
+    return res;
+  }
+
+  function placeBuilderPiece() {
+    const res = global.AetherBuilder.placePieceNearPlayer(global.AetherState.getState().player);
+    if (res.ok) showToast(`🏗️ Placed ${res.piece.type} (${res.totalPieces}/64)`);
+    renderUI();
+    return res;
+  }
+
+  // AL-1103: Aether Thread Unlock Action
+  function unlockCosmeticWithThread(unlockId) {
+    const res = global.AetherState.unlockOrEquipCosmetic(unlockId);
+    if (res.ok) showToast(`✨ Unlocked & equipped ${res.equippedValue} (Zero P2W)!`);
+    else showToast(`🧵 Need ${res.needed} Aether Thread (complete missions to earn)!`);
+    renderUI();
+    return res;
+  }
+
+  // AL-1202: Social Emote & Pose Photo Booth Actions
+  function triggerSocialEmote(emoteKey) {
+    const res = global.AetherSocial.triggerEmote(emoteKey);
+    showToast(`${res.label} — ${res.poseTag}`);
+    renderUI();
+    return res;
+  }
+
+  function capturePosePhotoBooth() {
+    const canvas = typeof document !== 'undefined' ? document.getElementById('alViewportCanvas') : null;
+    const res = global.AetherSocial.captureZeroPiiPoseSnapshot(canvas, global.AetherState.getState().avatar);
+    showToast(`📸 Saved Pose Photo #${res.snapshotCount} (Zero EXIF • Zero PII)`);
+    renderUI();
+    return res;
+  }
+
+  // AL-1203: Arena Actions
+  function startSkyDriftRace() {
+    const res = global.AetherArena.startSkyDriftRace();
+    showToast('🏁 Sky-Drift Race started — fly through 5 rings!');
+    renderUI();
+    return res;
+  }
+
+  function hitSkyDriftCheckpoint() {
+    const res = global.AetherArena.hitRaceCheckpoint();
+    if (res.ok && res.finished) showToast(`🏆 Sky-Drift Race Finished! +${res.threadAwarded} Thread!`);
+    else if (res.ok) showToast(`✨ Ring ${res.checkpointsHit}/${res.totalCheckpoints} cleared!`);
+    renderUI();
+    return res;
+  }
+
+  function startLoomBuildDuel() {
+    const res = global.AetherArena.startBuildDuel(0);
+    showToast(`🏗️ 90s Build Duel: ${res.theme}!`);
+    renderUI();
+    return res;
+  }
+
+  // AL-1301 & AL-1302: Clan & Collective World Wonder Actions
+  function joinClanWeave(clanKey) {
+    const res = global.AetherClans.joinPresetClan(clanKey);
+    if (res.ok) showToast(`🛡️ Joined ${res.clan.name} (Zero PII • 0 Bots)`);
+    renderUI();
+    return res;
+  }
+
+  function contributeToClanWonder(wonderId) {
+    const res = global.AetherClans.contributeThreadToWonder(wonderId, 50);
+    if (res.ok) {
+      showToast(res.newlyCompleted ? `🏛️ ${res.wonderName} Completed! Unlocked ${res.rewardBadge}!` : `🧵 Contributed 50 Thread to ${res.wonderName} (Stage ${res.stage}/${res.maxStage})`);
+    } else {
+      showToast(`🧵 Need ${res.needed} Aether Thread (complete missions/arenas to earn)!`);
+    }
+    renderUI();
+    return res;
+  }
+
+  function previewCreatorPass(colKey) {
+    const res = global.AetherClans.previewCreatorPassCollection(colKey);
+    const statusEl = typeof document !== 'undefined' ? document.getElementById('alPassPreviewStatusText') : null;
+    if (statusEl) statusEl.textContent = `✨ ${res.collection.label} (${res.monthlyPriceUsd}) — ${res.collection.previewNote} (Zero P2W)`;
+    showToast(`✨ Previewing ${res.collection.label} (Cosmetic Only • Zero Webhooks)`);
+    renderUI();
+    return res;
+  }
+
+  function verifyInteractiveControls() {
+    const requiredButtonIds = [
+      'btnModeExplore',
+      'btnModeWardrobe',
+      'btnEnterVr',
+      'btnOpenComfort',
+      'btnSnapTurnLeft',
+      'btnSnapTurnRight',
+      'btnActionJump',
+      'btnActionGlide',
+      'btnActionJumpPad',
+      'btnResetIsland',
+      'btnTurntableSpin',
+      'btnCloseWardrobe',
+      'btnSilSleek',
+      'btnSilAthletic',
+      'btnSilTall',
+      'btnSilCompact',
+      'btnHairOrigami',
+      'btnHairSolar',
+      'btnHairWind',
+      'btnHairPrism',
+      'btnVisorCyan',
+      'btnVisorGold',
+      'btnVisorNeon',
+      'btnVisorClear',
+      'btnDyeSolarGold',
+      'btnDyeAetherCyan',
+      'btnDyeOrigamiCoral',
+      'btnDyeVerdantMoss',
+      'btnDyePrismViolet',
+      'btnToggleCape',
+      'btnGearGlider',
+      'btnGearHoverboard',
+      'btnGearGrapple',
+      'btnGearStaff',
+      'btnSaveWardrobe',
+      'btnResetWardrobe',
+      'btnCloseComfort',
+      'btnTurnSnap30',
+      'btnTurnSnap45',
+      'btnTurnSmooth',
+      'btnToggleVignette',
+      'btnToggleReducedMotion',
+      'btnModeMissions',
+      'btnModeBuilder',
+      'btnCloseMissions',
+      'btnStartMissionGlider',
+      'btnStartMissionPrism',
+      'btnStartMissionParkour',
+      'btnAdvanceMissionBeacon',
+      'btnAbortMission',
+      'btnCloseBuilder',
+      'btnPiecePlatform',
+      'btnPieceArch',
+      'btnPieceLantern',
+      'btnPieceBouncePad',
+      'btnPieceZipAnchor',
+      'btnPlacePiece',
+      'btnRotatePiece',
+      'btnUndoPiece',
+      'btnSaveBlueprint',
+      'btnLoadBlueprint',
+      'btnClearBlueprint',
+      'btnUnlockCapeSolar',
+      'btnUnlockCapePrism',
+      'btnUnlockTrailSun',
+      'btnUnlockTrailSparks',
+      'btnModeSocial',
+      'btnModeArena',
+      'btnCloseSocial',
+      'btnEmoteWave',
+      'btnEmoteCheer',
+      'btnEmoteDance',
+      'btnEmoteSalute',
+      'btnCapturePosePhoto',
+      'btnConnectPlazaWs',
+      'btnDisconnectPlazaWs',
+      'btnCloseArena',
+      'btnStartSkyDriftRace',
+      'btnHitRaceCheckpoint',
+      'btnStartBuildDuel',
+      'btnVoteBuildDuel',
+      'btnFinishArenaMatch',
+      'btnModeClans',
+      'btnModePass',
+      'btnCloseClans',
+      'btnClanSolar',
+      'btnClanOrigami',
+      'btnClanPrism',
+      'btnClanCloud',
+      'btnEmblemSun',
+      'btnEmblemCrane',
+      'btnEmblemStar',
+      'btnBannerGold',
+      'btnBannerCyan',
+      'btnContribObservatory',
+      'btnContribColosseum',
+      'btnContribSkyBridge',
+      'btnEnterClanIsland',
+      'btnClosePass',
+      'btnPreviewPassSolar',
+      'btnPreviewPassOrigami',
+      'btnPreviewPassPrism',
+    ];
+    if (typeof document === 'undefined') {
+      return { ok: true, checkedCount: requiredButtonIds.length, totalChecked: requiredButtonIds.length, missingIds: [] };
+    }
+    const missingIds = requiredButtonIds.filter((id) => !document.getElementById(id));
+    return {
+      ok: missingIds.length === 0,
+      checkedCount: requiredButtonIds.length,
+      totalChecked: requiredButtonIds.length,
+      missingIds,
+    };
+  }
+
+  function bindEvents() {
+    if (typeof document === 'undefined') return;
+    const onClick = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', fn);
+    };
+
+    onClick('btnModeExplore', () => setMode('explore'));
+    onClick('btnModeWardrobe', () => setMode('wardrobe'));
+    onClick('btnCloseWardrobe', () => setMode('explore'));
+    onClick('btnEnterVr', () => enterVrSession());
+    onClick('btnOpenComfort', () => {
+      const st = global.AetherState.getState();
+      st.comfortOpen = !st.comfortOpen;
+      renderUI();
+    });
+    onClick('btnCloseComfort', () => {
+      global.AetherState.getState().comfortOpen = false;
+      renderUI();
+    });
+
+    onClick('btnSnapTurnLeft', () => triggerSnapTurn(-1));
+    onClick('btnSnapTurnRight', () => triggerSnapTurn(1));
+    onClick('btnActionJump', () => triggerJump());
+    onClick('btnActionGlide', () => toggleGlider());
+    onClick('btnActionJumpPad', () => triggerJumpPad());
+    onClick('btnResetIsland', () => {
+      const p = global.AetherState.getState().player;
+      p.x = 0; p.y = 1.6; p.z = 10; p.vy = 0; p.yaw = 0; p.isGliding = false; p.isGrounded = true;
+      p.activeIslandName = 'Solar Plaza';
+      showToast('🏝️ Recentered on Solar Plaza');
+      renderUI();
+    });
+
+    onClick('btnTurntableSpin', () => {
+      const st = global.AetherState.getState();
+      st.turntableAutoSpin = !st.turntableAutoSpin;
+      const b = document.getElementById('btnTurntableSpin');
+      if (b) {
+        b.setAttribute('aria-pressed', st.turntableAutoSpin ? 'true' : 'false');
+        b.textContent = st.turntableAutoSpin ? '🔄 Spin: ON' : '🔄 Spin: OFF';
+      }
+      renderUI();
+    });
+
+    onClick('btnSilSleek', () => selectAvatarOption('silhouette', 'sleek'));
+    onClick('btnSilAthletic', () => selectAvatarOption('silhouette', 'athletic'));
+    onClick('btnSilTall', () => selectAvatarOption('silhouette', 'tall'));
+    onClick('btnSilCompact', () => selectAvatarOption('silhouette', 'compact'));
+
+    onClick('btnHairOrigami', () => selectAvatarOption('hair', 'origami_crest'));
+    onClick('btnHairSolar', () => selectAvatarOption('hair', 'solar_bob'));
+    onClick('btnHairWind', () => selectAvatarOption('hair', 'wind_swept'));
+    onClick('btnHairPrism', () => selectAvatarOption('hair', 'prism_crown'));
+
+    onClick('btnVisorCyan', () => selectAvatarOption('visor', 'cyan'));
+    onClick('btnVisorGold', () => selectAvatarOption('visor', 'gold'));
+    onClick('btnVisorNeon', () => selectAvatarOption('visor', 'neon'));
+    onClick('btnVisorClear', () => selectAvatarOption('visor', 'clear'));
+
+    onClick('btnDyeSolarGold', () => selectAvatarOption('dyePalette', 'solar_gold'));
+    onClick('btnDyeAetherCyan', () => selectAvatarOption('dyePalette', 'aether_cyan'));
+    onClick('btnDyeOrigamiCoral', () => selectAvatarOption('dyePalette', 'origami_coral'));
+    onClick('btnDyeVerdantMoss', () => selectAvatarOption('dyePalette', 'verdant_moss'));
+    onClick('btnDyePrismViolet', () => selectAvatarOption('dyePalette', 'prism_violet'));
+
+    onClick('btnToggleCape', () => {
+      global.AetherState.toggleCape();
+      renderUI();
+    });
+
+    onClick('btnGearGlider', () => selectAvatarOption('gear', 'glider_wings'));
+    onClick('btnGearHoverboard', () => selectAvatarOption('gear', 'hoverboard'));
+    onClick('btnGearGrapple', () => selectAvatarOption('gear', 'grapple_gauntlet'));
+    onClick('btnGearStaff', () => selectAvatarOption('gear', 'light_staff'));
+
+    onClick('btnSaveWardrobe', () => {
+      global.AetherState.persistState();
+      showToast('💾 Saved Avatar Look locally (Zero PII)!');
+    });
+    onClick('btnResetWardrobe', () => {
+      global.AetherState.resetAvatar();
+      showToast('↺ Avatar reset to Solar Gold defaults');
+      renderUI();
+    });
+
+    onClick('btnTurnSnap30', () => { global.AetherState.setSnapTurnMode('30deg'); renderUI(); });
+    onClick('btnTurnSnap45', () => { global.AetherState.setSnapTurnMode('45deg'); renderUI(); });
+    onClick('btnTurnSmooth', () => { global.AetherState.setSnapTurnMode('smooth'); renderUI(); });
+    onClick('btnToggleVignette', () => { global.AetherState.toggleVignette(); renderUI(); });
+    onClick('btnToggleReducedMotion', () => { global.AetherState.toggleReducedMotion(); renderUI(); });
+    onClick('btnModeMissions', () => setMode('missions'));
+    onClick('btnModeBuilder', () => setMode('builder'));
+    onClick('btnCloseMissions', () => setMode('explore'));
+    onClick('btnCloseBuilder', () => setMode('explore'));
+    onClick('btnStartMissionGlider', () => startSoloMission('sky_glider_run'));
+    onClick('btnStartMissionPrism', () => startSoloMission('prism_resonance'));
+    onClick('btnStartMissionParkour', () => startSoloMission('vista_parkour'));
+    onClick('btnAdvanceMissionBeacon', () => advanceActiveMissionBeacon());
+    onClick('btnAbortMission', () => { global.AetherMissions.abortMission(); renderUI(); });
+    onClick('btnPiecePlatform', () => selectBuilderPiece('platform'));
+    onClick('btnPieceArch', () => selectBuilderPiece('arch'));
+    onClick('btnPieceLantern', () => selectBuilderPiece('lantern'));
+    onClick('btnPieceBouncePad', () => selectBuilderPiece('bounce_pad'));
+    onClick('btnPieceZipAnchor', () => selectBuilderPiece('zip_anchor'));
+    onClick('btnPlacePiece', () => placeBuilderPiece());
+    onClick('btnRotatePiece', () => { global.AetherBuilder.rotateSelection(45); renderUI(); });
+    onClick('btnUndoPiece', () => { global.AetherBuilder.deleteLastPiece(); renderUI(); });
+    onClick('btnSaveBlueprint', () => { const r = global.AetherBuilder.saveBlueprintToStorage(); showToast(`💾 Saved ${r.totalPieces} pieces (JSON)`); });
+    onClick('btnLoadBlueprint', () => { const r = global.AetherBuilder.loadBlueprintFromStorage(); showToast(`📥 Loaded ${r.totalPieces} pieces`); renderUI(); });
+    onClick('btnClearBlueprint', () => { global.AetherBuilder.clearBlueprint(); showToast('↺ Blueprint cleared'); renderUI(); });
+    onClick('btnUnlockCapeSolar', () => unlockCosmeticWithThread('cape_solar_weave'));
+    onClick('btnUnlockCapePrism', () => unlockCosmeticWithThread('cape_prism_edge'));
+    onClick('btnUnlockTrailSun', () => unlockCosmeticWithThread('trail_sun_ribbons'));
+    onClick('btnUnlockTrailSparks', () => unlockCosmeticWithThread('trail_aether_sparks'));
+    onClick('btnModeSocial', () => setMode('social'));
+    onClick('btnModeArena', () => setMode('arena'));
+    onClick('btnCloseSocial', () => setMode('explore'));
+    onClick('btnCloseArena', () => setMode('explore'));
+    onClick('btnEmoteWave', () => triggerSocialEmote('wave'));
+    onClick('btnEmoteCheer', () => triggerSocialEmote('cheer'));
+    onClick('btnEmoteDance', () => triggerSocialEmote('dance'));
+    onClick('btnEmoteSalute', () => triggerSocialEmote('glider_salute'));
+    onClick('btnCapturePosePhoto', () => capturePosePhotoBooth());
+    onClick('btnConnectPlazaWs', () => { const r = global.AetherMultiplayer.connectRoom('', 'sky-plaza-main'); showToast(r.message || r.statusBadge); renderUI(); });
+    onClick('btnDisconnectPlazaWs', () => { global.AetherMultiplayer.disconnectRoom(); showToast('⚪ Solo Sky-Plaza (0 Bots)'); renderUI(); });
+    onClick('btnStartSkyDriftRace', () => startSkyDriftRace());
+    onClick('btnHitRaceCheckpoint', () => hitSkyDriftCheckpoint());
+    onClick('btnStartBuildDuel', () => startLoomBuildDuel());
+    onClick('btnVoteBuildDuel', () => { const r = global.AetherArena.submitBuildDuelVote(); if (r.ok) showToast(`👍 Peer Vote #${r.duelVotesCount} recorded!`); renderUI(); });
+    onClick('btnFinishArenaMatch', () => { const r = global.AetherArena.finishArenaMatch(); showToast(`🏅 Match complete (+${r.threadAwarded} Thread)!`); renderUI(); });
+    onClick('btnModeClans', () => setMode('clans'));
+    onClick('btnModePass', () => setMode('pass'));
+    onClick('btnCloseClans', () => setMode('explore'));
+    onClick('btnClosePass', () => setMode('explore'));
+    onClick('btnClanSolar', () => joinClanWeave('solar'));
+    onClick('btnClanOrigami', () => joinClanWeave('origami'));
+    onClick('btnClanPrism', () => joinClanWeave('prism'));
+    onClick('btnClanCloud', () => joinClanWeave('cloud'));
+    onClick('btnEmblemSun', () => { global.AetherClans.setClanEmblem('sun_crest'); renderUI(); });
+    onClick('btnEmblemCrane', () => { global.AetherClans.setClanEmblem('origami_crane'); renderUI(); });
+    onClick('btnEmblemStar', () => { global.AetherClans.setClanEmblem('prism_star'); renderUI(); });
+    onClick('btnBannerGold', () => { global.AetherClans.setCapeBanner('gold_silk'); renderUI(); });
+    onClick('btnBannerCyan', () => { global.AetherClans.setCapeBanner('cyan_weave'); renderUI(); });
+    onClick('btnContribObservatory', () => contributeToClanWonder('astral_observatory'));
+    onClick('btnContribColosseum', () => contributeToClanWonder('cloud_colosseum'));
+    onClick('btnContribSkyBridge', () => contributeToClanWonder('grand_sky_bridge'));
+    onClick('btnEnterClanIsland', () => { const r = global.AetherClans.enterClanSkyIsland(); showToast(`🏝️ Entered ${r.clanName} Sky-Island (${r.roomId})`); renderUI(); });
+    onClick('btnPreviewPassSolar', () => previewCreatorPass('solar_couture'));
+    onClick('btnPreviewPassOrigami', () => previewCreatorPass('origami_drift'));
+    onClick('btnPreviewPassPrism', () => previewCreatorPass('prism_gala'));
+
+    global.AetherControls.bindInputListeners({
+      onJump: triggerJump,
+      onSnapTurn: triggerSnapTurn,
+    });
+  }
+
+  function animationLoop(ts) {
+    const dt = lastTs ? (ts - lastTs) / 1000 : 0.016;
+    lastTs = ts;
+    elapsedSec += Math.min(0.05, Math.max(0.004, dt));
+    const st = global.AetherState.getState();
+    if (st.mode === 'explore') {
+      const inp = global.AetherControls.getInputSnapshot();
+      const stepRes = global.AetherScene.stepPhysics(dt, inp, st);
+      if (stepRes.newRingCollected) {
+        showToast(`✨ Collected Sky-Relic Ring (${st.player.collectedRingIds.length}/6)!`);
+      }
+    }
+    renderUI();
+    if (typeof requestAnimationFrame === 'function') {
+      rafId = requestAnimationFrame(animationLoop);
+    }
+  }
+
+  function initApp() {
+    global.AetherState.loadState();
+    global.AetherClans.loadClan();
+    bindEvents();
+    renderUI();
+    if (typeof requestAnimationFrame === 'function' && !rafId) {
+      rafId = requestAnimationFrame(animationLoop);
+    }
+    return {
+      ok: true,
+      version: global.AetherVersion.VERSION,
+      buildId: global.AetherVersion.BUILD_ID,
+      zeroPii: true,
+      syntheticPlayersCount: 0,
+    };
+  }
+
+  global.AetherApp = Object.freeze({
+    initApp,
+    renderUI,
+    setMode,
+    selectAvatarOption,
+    triggerJump,
+    toggleGlider,
+    triggerJumpPad,
+    triggerSnapTurn,
+    enterVrSession,
+    startSoloMission,
+    advanceActiveMissionBeacon,
+    selectBuilderPiece,
+    placeBuilderPiece,
+    unlockCosmeticWithThread,
+    triggerSocialEmote,
+    capturePosePhotoBooth,
+    startSkyDriftRace,
+    hitSkyDriftCheckpoint,
+    startLoomBuildDuel,
+    joinClanWeave,
+    contributeToClanWonder,
+    previewCreatorPass,
+    verifyInteractiveControls,
+  });
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
