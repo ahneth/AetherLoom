@@ -1,4 +1,4 @@
-/* AetherLoom v1.0.0 — Build 20261207_1140 | Last Modified: 2026-12-07 11:40 HKT | File: css/aetherloom.css | Author: Elena Park (16) & Aria Vance-Sato (14) | Solarpunk Kinetic-Origami Glassmorphic HUD & WCAG 2.1 AA Contrast */
+/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: css/aetherloom.css | Author: Elena Park (16) & Aria Vance-Sato (14) | Solarpunk Kinetic-Origami Glassmorphic HUD & WCAG 2.1 AA Contrast */
 :root {
   --al-sky-top: #0c4a6e;
   --al-sky-mid: #38bdf8;
@@ -43,20 +43,6 @@ html, body {
   width: 100%;
   height: 100%;
   touch-action: none;
-}
-
-.al-comfort-vignette {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 140ms ease-out;
-  background: radial-gradient(circle at center, rgba(15, 23, 42, 0) 48%, rgba(15, 23, 42, 0.82) 100%);
-  z-index: 5;
-}
-
-.al-comfort-vignette.is-active {
-  opacity: 1;
 }
 
 .al-hud-top {
@@ -160,11 +146,6 @@ html, body {
   background: rgba(56, 189, 248, 0.28);
   border-color: var(--al-cyan);
   color: #ffffff;
-}
-
-.al-btn-vr {
-  border-color: var(--al-gold);
-  color: var(--al-gold);
 }
 
 .al-btn-gold {
@@ -279,7 +260,7 @@ html, body {
   z-index: 25;
 }
 
-.al-wardrobe-drawer[hidden], .al-comfort-modal[hidden] {
+.al-wardrobe-drawer[hidden], .al-camera-modal[hidden] {
   display: none;
 }
 
@@ -315,7 +296,7 @@ html, body {
   color: var(--al-cyan);
 }
 
-.al-comfort-modal {
+.al-camera-modal {
   position: fixed;
   top: 66px;
   left: 50%;
@@ -332,7 +313,7 @@ html, body {
   z-index: 30;
 }
 
-.al-xr-status {
+.al-status-banner {
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--al-emerald);
@@ -362,4 +343,27 @@ html, body {
 .al-toast.is-visible {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* AL-102-02: Auto-Dismissing 1-Tap Touch Gesture Onboarding Pill */
+.al-gesture-hint-pill {
+  position: fixed;
+  left: 50%;
+  bottom: 126px;
+  transform: translateX(-50%);
+  z-index: 24;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+  cursor: pointer;
+}
+.al-gesture-hint-pill[hidden] {
+  display: none;
 }
