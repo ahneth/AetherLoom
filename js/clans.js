@@ -1,4 +1,4 @@
-/* AetherLoom v1.0.0 — Build 20261207_1140 | Last Modified: 2026-12-07 11:40 HKT | File: js/clans.js | Author: Ronan Sterling-Kwan (15), Aria Vance-Sato (14), Kai Lindqvist (17) & Priya Nair (18) | AL-1301..1303: Clans ("Weaves"), Collective World Wonders & Ethical Creator Pass Preview */
+/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: js/clans.js | Author: Ronan Sterling-Kwan (15), Aria Vance-Sato (14), Kai Lindqvist (17) & Priya Nair (18) | AL-1301..1303: Clans ("Weaves"), Collective World Wonders & Ethical Creator Pass Preview */
 (function (global) {
   'use strict';
 

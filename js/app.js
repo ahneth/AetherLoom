@@ -1,4 +1,4 @@
-/* AetherLoom v1.0.0 — Build 20261207_1140 | Last Modified: 2026-12-07 11:40 HKT | File: js/app.js | Author: Kai Lindqvist (17) & Priya Nair (18) | Main Controller, Diegetic HUD & Gate G3 Interactive Control Audit */
+/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: js/app.js | Author: Kai Lindqvist (17) & Priya Nair (18) | Main Controller, Diegetic HUD & Gate G3 Interactive Control Audit */
 (function (global) {
   'use strict';
 
@@ -6,7 +6,6 @@
   let lastTs = 0;
   let elapsedSec = 0;
   let toastTimer = null;
-  let vignettePulseTimer = null;
 
   function showToast(msg) {
     if (typeof document === 'undefined') return;
@@ -18,20 +17,6 @@
     toastTimer = setTimeout(() => {
       el.classList.remove('is-visible');
     }, 2400);
-  }
-
-  function pulseComfortVignette() {
-    if (typeof document === 'undefined') return;
-    const st = global.AetherState.getState();
-    const vig = document.getElementById('alComfortVignette');
-    if (!vig) return;
-    if (global.AetherXR.computeComfortVignetteActive(st.comfort, st.player.isGliding, true)) {
-      vig.classList.add('is-active');
-      if (vignettePulseTimer) clearTimeout(vignettePulseTimer);
-      vignettePulseTimer = setTimeout(() => {
-        vig.classList.remove('is-active');
-      }, 260);
-    }
   }
 
   function syncPressed(mapObj, activeVal) {
@@ -95,14 +80,14 @@
     if (passDrawer) { if (isPass) passDrawer.removeAttribute('hidden'); else passDrawer.setAttribute('hidden', 'hidden'); }
     if (exploreCtrls) { if (isWardrobe) exploreCtrls.setAttribute('hidden', 'hidden'); else exploreCtrls.removeAttribute('hidden'); }
 
-    const comfortModal = document.getElementById('alComfortModal');
-    const btnOpenComfort = document.getElementById('btnOpenComfort');
-    if (comfortModal) {
-      if (st.comfortOpen) comfortModal.removeAttribute('hidden');
-      else comfortModal.setAttribute('hidden', 'hidden');
+    const cameraModal = document.getElementById('alCameraModal');
+    const btnOpenCamera = document.getElementById('btnOpenCamera');
+    if (cameraModal) {
+      if (st.cameraOpen) cameraModal.removeAttribute('hidden');
+      else cameraModal.setAttribute('hidden', 'hidden');
     }
-    if (btnOpenComfort) {
-      btnOpenComfort.setAttribute('aria-expanded', st.comfortOpen ? 'true' : 'false');
+    if (btnOpenCamera) {
+      btnOpenCamera.setAttribute('aria-expanded', st.cameraOpen ? 'true' : 'false');
     }
 
     syncPressed(
@@ -137,19 +122,14 @@
       st.avatar.gear
     );
     syncPressed(
-      { '30deg': 'btnTurnSnap30', '45deg': 'btnTurnSnap45', smooth: 'btnTurnSmooth' },
-      st.comfort.snapTurnMode
+      { near: 'btnCamZoomNear', mid: 'btnCamZoomMid', far: 'btnCamZoomFar' },
+      st.camera.zoomPreset
     );
 
     const btnCape = document.getElementById('btnToggleCape');
     if (btnCape) {
       btnCape.setAttribute('aria-pressed', st.avatar.capeEnabled ? 'true' : 'false');
       btnCape.textContent = st.avatar.capeEnabled ? '🧣 Cape: ON' : '🧣 Cape: OFF';
-    }
-    const btnVig = document.getElementById('btnToggleVignette');
-    if (btnVig) {
-      btnVig.setAttribute('aria-pressed', st.comfort.vignetteEnabled ? 'true' : 'false');
-      btnVig.textContent = st.comfort.vignetteEnabled ? '👁️ Vignette: ON' : '👁️ Vignette: OFF';
     }
     const btnRed = document.getElementById('btnToggleReducedMotion');
     if (btnRed) {
@@ -167,6 +147,13 @@
     const ringsBadge = document.getElementById('alRingsBadge');
     if (islBadge) islBadge.textContent = `🏝️ ${st.player.activeIslandName}`;
     if (altBadge) altBadge.textContent = `⬆️ ${Math.max(0, Math.round(st.player.y - 1.6))}m`;
+    const camBadge = document.getElementById('alCameraBadge');
+    if (camBadge && st.camera) camBadge.textContent = `🎥 3rd-Person • ${Number(st.camera.radius || 9.0).toFixed(1)}m`;
+    const hintBtn = document.getElementById('btnDismissGestureHint');
+    if (hintBtn) {
+      if (st.gestureHintDismissed || st.mode !== 'explore') hintBtn.setAttribute('hidden', 'hidden');
+      else hintBtn.removeAttribute('hidden');
+    }
     if (gearBadge) gearBadge.textContent = global.AetherAvatar.getGearMeta(st.avatar.gear).label;
     if (ringsBadge) ringsBadge.textContent = `✨ ${st.player.collectedRingIds.length}/6 Rings`;
     const threadBadge = document.getElementById('alThreadBadge');
@@ -264,7 +251,6 @@
       st.player.vy = 7.5;
       st.player.isGrounded = false;
     }
-    pulseComfortVignette();
     renderUI();
     return { ok: true, isGliding: st.player.isGliding };
   }
@@ -274,26 +260,50 @@
     st.player.vy = 16.0;
     st.player.isGrounded = false;
     st.player.isGliding = true;
-    pulseComfortVignette();
     showToast('⚡ Prism Jump Pad Boost! Glider Wings deployed.');
     renderUI();
     return { ok: true, boosted: true, isGliding: true };
   }
 
-  function triggerSnapTurn(dir = 1) {
+  function orbitCameraStep(dir = 1) {
     const st = global.AetherState.getState();
-    const stepRad = global.AetherXR.getSnapTurnRadians(st.comfort.snapTurnMode);
-    st.player.yaw += (dir < 0 ? -1 : 1) * stepRad;
-    pulseComfortVignette();
+    global.AetherState.dismissGestureHint();
+    const res = global.AetherCamera.orbitBy((dir >= 0 ? 1 : -1) * (Math.PI / 6), 0, st);
     renderUI();
-    return { ok: true, yaw: st.player.yaw, snapTurnMode: st.comfort.snapTurnMode };
+    return res;
   }
 
-  async function enterVrSession() {
-    const res = await global.AetherXR.requestVrSession();
-    const readout = typeof document !== 'undefined' ? document.getElementById('alXrStatusReadout') : null;
-    if (readout) readout.textContent = res.message;
-    showToast(res.message);
+  function zoomCameraStep(deltaRadius = 0) {
+    const st = global.AetherState.getState();
+    global.AetherState.dismissGestureHint();
+    const res = global.AetherCamera.zoomBy(deltaRadius, st);
+    global.AetherState.persistState();
+    renderUI();
+    return res;
+  }
+
+  function focusClanWonderCamera() {
+    const st = global.AetherState.getState();
+    global.AetherState.dismissGestureHint();
+    let target = { x: 0, y: 2.5, z: -14, name: 'Solar Plaza Hub Portal' };
+    if (global.AetherClans && global.AetherClans.WORLD_WONDERS) {
+      const cs = global.AetherClans.getClanSummary();
+      const keys = Object.keys(global.AetherClans.WORLD_WONDERS);
+      let chosenKey = keys[0];
+      for (let i = 0; i < keys.length; i += 1) {
+        const k = keys[i];
+        if (cs.wonders && cs.wonders[k] && cs.wonders[k].stage > 0) {
+          chosenKey = k;
+          break;
+        }
+      }
+      const wm = global.AetherClans.WORLD_WONDERS[chosenKey];
+      if (wm) target = { x: wm.x, y: wm.y + 3, z: wm.z, name: wm.name || 'Clan Wonder' };
+    }
+    global.AetherState.setMode('explore');
+    const res = global.AetherCamera.focusOnWorldTarget(target.x, target.y, target.z, st, target.name);
+    showToast(`🎯 Focusing ${res.focusedTarget}`);
+    renderUI();
     return res;
   }
 
@@ -410,10 +420,11 @@
     const requiredButtonIds = [
       'btnModeExplore',
       'btnModeWardrobe',
-      'btnEnterVr',
-      'btnOpenComfort',
-      'btnSnapTurnLeft',
-      'btnSnapTurnRight',
+      'btnOpenCamera',
+      'btnOrbitLeft',
+      'btnOrbitRight',
+      'btnZoomOut',
+      'btnZoomIn',
       'btnActionJump',
       'btnActionGlide',
       'btnActionJumpPad',
@@ -444,11 +455,11 @@
       'btnGearStaff',
       'btnSaveWardrobe',
       'btnResetWardrobe',
-      'btnCloseComfort',
-      'btnTurnSnap30',
-      'btnTurnSnap45',
-      'btnTurnSmooth',
-      'btnToggleVignette',
+      'btnCloseCamera',
+      'btnCamZoomNear',
+      'btnCamZoomMid',
+      'btnCamZoomFar',
+      'btnCamReset',
       'btnToggleReducedMotion',
       'btnModeMissions',
       'btnModeBuilder',
@@ -506,6 +517,8 @@
       'btnContribColosseum',
       'btnContribSkyBridge',
       'btnEnterClanIsland',
+      'btnFocusClanWonder',
+      'btnDismissGestureHint',
       'btnClosePass',
       'btnPreviewPassSolar',
       'btnPreviewPassOrigami',
@@ -533,19 +546,20 @@
     onClick('btnModeExplore', () => setMode('explore'));
     onClick('btnModeWardrobe', () => setMode('wardrobe'));
     onClick('btnCloseWardrobe', () => setMode('explore'));
-    onClick('btnEnterVr', () => enterVrSession());
-    onClick('btnOpenComfort', () => {
+    onClick('btnOpenCamera', () => {
       const st = global.AetherState.getState();
-      st.comfortOpen = !st.comfortOpen;
+      st.cameraOpen = !st.cameraOpen;
       renderUI();
     });
-    onClick('btnCloseComfort', () => {
-      global.AetherState.getState().comfortOpen = false;
+    onClick('btnCloseCamera', () => {
+      global.AetherState.getState().cameraOpen = false;
       renderUI();
     });
 
-    onClick('btnSnapTurnLeft', () => triggerSnapTurn(-1));
-    onClick('btnSnapTurnRight', () => triggerSnapTurn(1));
+    onClick('btnOrbitLeft', () => orbitCameraStep(-1));
+    onClick('btnOrbitRight', () => orbitCameraStep(1));
+    onClick('btnZoomOut', () => zoomCameraStep(1.8));
+    onClick('btnZoomIn', () => zoomCameraStep(-1.8));
     onClick('btnActionJump', () => triggerJump());
     onClick('btnActionGlide', () => toggleGlider());
     onClick('btnActionJumpPad', () => triggerJumpPad());
@@ -609,10 +623,10 @@
       renderUI();
     });
 
-    onClick('btnTurnSnap30', () => { global.AetherState.setSnapTurnMode('30deg'); renderUI(); });
-    onClick('btnTurnSnap45', () => { global.AetherState.setSnapTurnMode('45deg'); renderUI(); });
-    onClick('btnTurnSmooth', () => { global.AetherState.setSnapTurnMode('smooth'); renderUI(); });
-    onClick('btnToggleVignette', () => { global.AetherState.toggleVignette(); renderUI(); });
+    onClick('btnCamZoomNear', () => { global.AetherCamera.setZoomPreset('near', global.AetherState.getState()); global.AetherState.persistState(); renderUI(); });
+    onClick('btnCamZoomMid', () => { global.AetherCamera.setZoomPreset('mid', global.AetherState.getState()); global.AetherState.persistState(); renderUI(); });
+    onClick('btnCamZoomFar', () => { global.AetherCamera.setZoomPreset('far', global.AetherState.getState()); global.AetherState.persistState(); renderUI(); });
+    onClick('btnCamReset', () => { global.AetherCamera.resetCamera(global.AetherState.getState()); showToast('🎥 3rd-Person Camera reset'); renderUI(); });
     onClick('btnToggleReducedMotion', () => { global.AetherState.toggleReducedMotion(); renderUI(); });
     onClick('btnModeMissions', () => setMode('missions'));
     onClick('btnModeBuilder', () => setMode('builder'));
@@ -671,13 +685,21 @@
     onClick('btnContribColosseum', () => contributeToClanWonder('cloud_colosseum'));
     onClick('btnContribSkyBridge', () => contributeToClanWonder('grand_sky_bridge'));
     onClick('btnEnterClanIsland', () => { const r = global.AetherClans.enterClanSkyIsland(); showToast(`🏝️ Entered ${r.clanName} Sky-Island (${r.roomId})`); renderUI(); });
+    onClick('btnFocusClanWonder', () => focusClanWonderCamera());
+    onClick('btnDismissGestureHint', () => { global.AetherState.dismissGestureHint(); renderUI(); });
     onClick('btnPreviewPassSolar', () => previewCreatorPass('solar_couture'));
     onClick('btnPreviewPassOrigami', () => previewCreatorPass('origami_drift'));
     onClick('btnPreviewPassPrism', () => previewCreatorPass('prism_gala'));
 
     global.AetherControls.bindInputListeners({
       onJump: triggerJump,
-      onSnapTurn: triggerSnapTurn,
+      onOrbitStep: orbitCameraStep,
+      onZoomStep: zoomCameraStep,
+    });
+    const viewportCanvas = document.getElementById('alViewportCanvas');
+    global.AetherCamera.bindCameraGestures(viewportCanvas, {
+      getState: () => global.AetherState.getState(),
+      onCameraChange: () => { global.AetherState.dismissGestureHint(); renderUI(); },
     });
   }
 
@@ -711,6 +733,7 @@
       ok: true,
       version: global.AetherVersion.VERSION,
       buildId: global.AetherVersion.BUILD_ID,
+      perspective: '3rd-person',
       zeroPii: true,
       syntheticPlayersCount: 0,
     };
@@ -724,8 +747,9 @@
     triggerJump,
     toggleGlider,
     triggerJumpPad,
-    triggerSnapTurn,
-    enterVrSession,
+    orbitCameraStep,
+    zoomCameraStep,
+    focusClanWonderCamera,
     startSoloMission,
     advanceActiveMissionBeacon,
     selectBuilderPiece,

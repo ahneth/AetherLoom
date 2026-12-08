@@ -1,4 +1,4 @@
-/* AetherLoom v1.0.0 — Build 20261207_1140 | Last Modified: 2026-12-07 11:40 HKT | File: js/arena.js | Author: Ronan Sterling-Kwan (15), Kai Lindqvist (17) & Priya Nair (18) | AL-1203: Non-Violent Drop-In Competitive Arenas (Sky-Drift Race & 90s Loom-Build Speed Duel) */
+/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: js/arena.js | Author: Ronan Sterling-Kwan (15), Kai Lindqvist (17) & Priya Nair (18) | AL-1203: Non-Violent Drop-In Competitive Arenas (Sky-Drift Race & 90s Loom-Build Speed Duel) */
 (function (global) {
   'use strict';
 

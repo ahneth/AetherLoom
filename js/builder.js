@@ -1,4 +1,4 @@
-/* AetherLoom v1.0.0 — Build 20261207_1140 | Last Modified: 2026-12-07 11:40 HKT | File: js/builder.js | Author: Kai Lindqvist (17) & Priya Nair (18) | AL-1102: Loomcraft Snap-Together 3D World Builder & LocalStorage JSON Blueprint Save/Load */
+/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: js/builder.js | Author: Kai Lindqvist (17) & Priya Nair (18) | AL-1102: Loomcraft Snap-Together 3D World Builder & LocalStorage JSON Blueprint Save/Load */
 (function (global) {
   'use strict';
 

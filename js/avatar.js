@@ -1,4 +1,4 @@
-/* AetherLoom v1.0.0 — Build 20261207_1140 | Last Modified: 2026-12-07 11:40 HKT | File: js/avatar.js | Author: Aria Vance-Sato (14) & Kai Lindqvist (17) | The Loom Wardrobe: Stylized Non-Blocky 3D Avatar & 360-Degree Turntable Renderer */
+/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: js/avatar.js | Author: Aria Vance-Sato (14) & Kai Lindqvist (17) | The Loom Wardrobe: Stylized Non-Blocky 3D Avatar & 360-Degree Turntable Renderer */
 (function (global) {
   'use strict';
 
@@ -199,6 +199,159 @@
     return { ok: true, gear: avatarCfg.gear, dyePalette: avatarCfg.dyePalette };
   }
 
+
+  function renderThirdPersonAvatar2D(ctx, sx, sy, projScale, avatarCfg, relativeYawRad = 0, isGliding = false, isGrounded = true, timeSec = 0) {
+    if (!ctx) return { ok: false, reason: 'NO_CTX' };
+    const pal = getPalette(avatarCfg.dyePalette);
+    const sil = SILHOUETTE_SCALES[avatarCfg.silhouette] || SILHOUETTE_SCALES.sleek;
+    const visorHex = VISOR_COLORS[avatarCfg.visor] || VISOR_COLORS.cyan;
+    const s = Math.max(0.28, Math.min(2.2, (projScale || 40) * 0.0115));
+    const bob = isGliding ? Math.sin(timeSec * 4.0) * 4 * s : (isGrounded ? Math.sin(timeSec * 3.0) * 1.8 * s : 0);
+    const turnCos = Math.cos(relativeYawRad);
+    const turnSin = Math.sin(relativeYawRad);
+
+    // Ground Contact Shadow on Island Deck
+    ctx.save();
+    ctx.translate(sx, sy + 64 * s * sil.height);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 34 * s, 10 * s, 0, 0, Math.PI * 2);
+    ctx.fillStyle = isGrounded ? 'rgba(15, 23, 42, 0.38)' : 'rgba(15, 23, 42, 0.16)';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(sx, sy + bob);
+
+    // Equipped Traversal Gear (Glider Wings, Neon Hoverboard, Light-Staff)
+    if (avatarCfg.gear === 'glider_wings') {
+      const spreadMul = isGliding ? 1.35 : 0.92;
+      const wingSpread = (88 * spreadMul + Math.sin(timeSec * 4.2) * 6) * s;
+      ctx.beginPath();
+      ctx.moveTo(0, -24 * s * sil.height);
+      ctx.lineTo(-wingSpread, -54 * s * sil.height);
+      ctx.lineTo(-wingSpread * 0.68, 4 * s * sil.height);
+      ctx.lineTo(0, -4 * s * sil.height);
+      ctx.lineTo(wingSpread * 0.68, 4 * s * sil.height);
+      ctx.lineTo(wingSpread, -54 * s * sil.height);
+      ctx.closePath();
+      ctx.fillStyle = pal.accent;
+      ctx.globalAlpha = isGliding ? 0.92 : 0.78;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = Math.max(1.5, 2 * s);
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+    } else if (avatarCfg.gear === 'hoverboard') {
+      ctx.beginPath();
+      ctx.ellipse(0, 62 * s * sil.height, 46 * s, 10 * s, 0, 0, Math.PI * 2);
+      ctx.fillStyle = pal.accent;
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.5, 2 * s);
+      ctx.strokeStyle = pal.primary;
+      ctx.stroke();
+    } else if (avatarCfg.gear === 'light_staff') {
+      ctx.beginPath();
+      ctx.moveTo(34 * s * sil.width, 52 * s * sil.height);
+      ctx.lineTo(42 * s * sil.width, -72 * s * sil.height);
+      ctx.lineWidth = Math.max(2, 3.5 * s);
+      ctx.strokeStyle = pal.primary;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(42 * s * sil.width, -76 * s * sil.height, 8 * s, 0, Math.PI * 2);
+      ctx.fillStyle = pal.accent;
+      ctx.fill();
+    }
+
+    // Stylized Legs & Boots
+    ctx.lineWidth = Math.max(3, 8 * s * sil.width);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = pal.secondary;
+    ctx.beginPath();
+    ctx.moveTo(-10 * s * sil.width, 16 * s * sil.height);
+    ctx.lineTo(-12 * s * sil.width, 58 * s * sil.height);
+    ctx.moveTo(10 * s * sil.width, 16 * s * sil.height);
+    ctx.lineTo(12 * s * sil.width, 58 * s * sil.height);
+    ctx.stroke();
+
+    // Streetwear-Solarpunk Jacket Torso
+    ctx.beginPath();
+    ctx.moveTo(-22 * s * sil.width, -28 * s * sil.height);
+    ctx.lineTo(22 * s * sil.width, -28 * s * sil.height);
+    ctx.lineTo(16 * s * sil.width, 20 * s * sil.height);
+    ctx.lineTo(-16 * s * sil.width, 20 * s * sil.height);
+    ctx.closePath();
+    ctx.fillStyle = pal.primary;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.8, 2.4 * s);
+    ctx.strokeStyle = '#0f172a';
+    ctx.stroke();
+
+    // Fluttering Solarpunk Cape (Rendered on back in 3rd-person view)
+    if (avatarCfg.capeEnabled) {
+      const flutter = Math.sin(timeSec * (isGliding ? 8.5 : 4.5)) * (isGliding ? 14 : 8) * s;
+      ctx.beginPath();
+      ctx.moveTo(-17 * s * sil.width, -24 * s * sil.height);
+      ctx.lineTo(17 * s * sil.width, -24 * s * sil.height);
+      ctx.lineTo(26 * s * sil.width + flutter, 42 * s * sil.height);
+      ctx.lineTo(-24 * s * sil.width + flutter, 40 * s * sil.height);
+      ctx.closePath();
+      ctx.fillStyle = pal.cape;
+      ctx.fill();
+      if (avatarCfg.capeTrim && avatarCfg.capeTrim !== 'none') {
+        ctx.lineWidth = Math.max(1.5, 2.2 * s);
+        ctx.strokeStyle = avatarCfg.capeTrim === 'prism_edge' ? '#38bdf8' : '#facc15';
+        ctx.stroke();
+      }
+    }
+
+    // Grapple Gauntlet Accent
+    if (avatarCfg.gear === 'grapple_gauntlet') {
+      ctx.beginPath();
+      ctx.arc(26 * s * sil.width, 4 * s * sil.height, 9 * s, 0, Math.PI * 2);
+      ctx.fillStyle = pal.accent;
+      ctx.fill();
+    }
+
+    // Head & Hair Silhouette
+    const headY = -48 * s * sil.height;
+    ctx.beginPath();
+    ctx.arc(0, headY, 16 * s, 0, Math.PI * 2);
+    ctx.fillStyle = '#fde68a';
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.4, 2 * s);
+    ctx.strokeStyle = '#0f172a';
+    ctx.stroke();
+
+    ctx.beginPath();
+    if (avatarCfg.hair === 'origami_crest') {
+      ctx.moveTo(-18 * s, headY - 2 * s);
+      ctx.lineTo(-5 * s, headY - 28 * s);
+      ctx.lineTo(10 * s, headY - 22 * s);
+      ctx.lineTo(18 * s, headY - 2 * s);
+    } else if (avatarCfg.hair === 'prism_crown') {
+      ctx.moveTo(-18 * s, headY - 4 * s);
+      ctx.lineTo(-9 * s, headY - 26 * s);
+      ctx.lineTo(0, headY - 30 * s);
+      ctx.lineTo(9 * s, headY - 26 * s);
+      ctx.lineTo(18 * s, headY - 4 * s);
+    } else {
+      ctx.arc(0, headY - 4 * s, 17 * s, Math.PI, 0);
+    }
+    ctx.closePath();
+    ctx.fillStyle = pal.secondary;
+    ctx.fill();
+
+    // Visor visible when camera orbits around to front/side of avatar
+    if (turnCos > -0.15) {
+      const vx = turnSin * 7 * s;
+      ctx.fillStyle = visorHex;
+      ctx.fillRect(vx - 10 * s, headY - 4 * s, 20 * s, 6 * s);
+    }
+
+    ctx.restore();
+    return { ok: true, avatarRendered: true };
+  }
+
   global.AetherAvatar = Object.freeze({
     DYE_PALETTES,
     GEAR_META,
@@ -207,5 +360,6 @@
     getPalette,
     getGearMeta,
     renderTurntableAvatar2D,
+    renderThirdPersonAvatar2D,
   });
 })(typeof window !== 'undefined' ? window : globalThis);

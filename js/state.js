@@ -1,4 +1,4 @@
-/* AetherLoom v1.0.0 — Build 20261207_1140 | Last Modified: 2026-12-07 11:40 HKT | File: js/state.js | Author: Priya Nair (18) & Kai Lindqvist (17) | LocalStorage Zero-PII Avatar, Traversal & VR Comfort State */
+/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: js/state.js | Author: Priya Nair (18) & Kai Lindqvist (17) | LocalStorage Zero-PII Avatar, Traversal & 3rd-Person Camera State */
 (function (global) {
   'use strict';
 
@@ -8,12 +8,13 @@
   const VALID_VISORS = Object.freeze(['cyan', 'gold', 'neon', 'clear']);
   const VALID_DYES = Object.freeze(['solar_gold', 'aether_cyan', 'origami_coral', 'verdant_moss', 'prism_violet']);
   const VALID_GEARS = Object.freeze(['glider_wings', 'hoverboard', 'grapple_gauntlet', 'light_staff']);
-  const VALID_TURN_MODES = Object.freeze(['30deg', '45deg', 'smooth']);
 
   function createDefaultState() {
     return {
       mode: 'explore',
-      comfortOpen: false,
+      perspective: '3rd-person',
+      cameraOpen: false,
+      gestureHintDismissed: false,
       turntableAutoSpin: true,
       avatar: {
         silhouette: 'sleek',
@@ -26,9 +27,16 @@
         gear: 'glider_wings',
       },
       comfort: {
-        snapTurnMode: '30deg',
-        vignetteEnabled: true,
         reducedMotion: false,
+      },
+      camera: {
+        yaw: 0,
+        pitch: 0.34,
+        radius: 9.0,
+        targetYaw: 0,
+        targetPitch: 0.34,
+        targetRadius: 9.0,
+        zoomPreset: 'mid',
       },
       player: {
         x: 0,
@@ -38,6 +46,7 @@
         vy: 0,
         vz: 0,
         yaw: 0,
+        facingYaw: 0,
         pitch: -0.08,
         isGrounded: true,
         isGliding: false,
@@ -63,8 +72,19 @@
           if (parsed && parsed.avatar) {
             currentState.avatar = Object.assign({}, currentState.avatar, parsed.avatar);
           }
-          if (parsed && parsed.comfort) {
-            currentState.comfort = Object.assign({}, currentState.comfort, parsed.comfort);
+          if (parsed && parsed.comfort && typeof parsed.comfort.reducedMotion === 'boolean') {
+            currentState.comfort.reducedMotion = parsed.comfort.reducedMotion;
+          }
+          if (parsed && typeof parsed.gestureHintDismissed === 'boolean') {
+            currentState.gestureHintDismissed = parsed.gestureHintDismissed;
+          }
+          if (parsed && parsed.camera) {
+            const rad = Number(parsed.camera.radius);
+            if (Number.isFinite(rad)) {
+              const clamped = Math.min(18.0, Math.max(4.5, rad));
+              currentState.camera.radius = clamped;
+              currentState.camera.targetRadius = clamped;
+            }
           }
         }
       }
@@ -77,7 +97,12 @@
       if (typeof localStorage !== 'undefined') {
         const safePayload = {
           avatar: currentState.avatar,
-          comfort: currentState.comfort,
+          comfort: { reducedMotion: Boolean(currentState.comfort.reducedMotion) },
+          camera: {
+            radius: Number(currentState.camera.targetRadius || 9.0),
+            zoomPreset: currentState.camera.zoomPreset || 'mid',
+          },
+          gestureHintDismissed: Boolean(currentState.gestureHintDismissed),
           zeroPii: true,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(safePayload));
@@ -115,25 +140,19 @@
     return { ok: true, capeEnabled: currentState.avatar.capeEnabled, zeroPii: true };
   }
 
-  function setSnapTurnMode(mode = '30deg') {
-    const clean = VALID_TURN_MODES.includes(mode) ? mode : '30deg';
-    currentState.comfort.snapTurnMode = clean;
-    persistState();
-    return { ok: true, snapTurnMode: clean };
-  }
-
-  function toggleVignette(forceVal = null) {
-    currentState.comfort.vignetteEnabled =
-      typeof forceVal === 'boolean' ? forceVal : !currentState.comfort.vignetteEnabled;
-    persistState();
-    return { ok: true, vignetteEnabled: currentState.comfort.vignetteEnabled };
-  }
-
   function toggleReducedMotion(forceVal = null) {
     currentState.comfort.reducedMotion =
       typeof forceVal === 'boolean' ? forceVal : !currentState.comfort.reducedMotion;
     persistState();
     return { ok: true, reducedMotion: currentState.comfort.reducedMotion };
+  }
+
+  function dismissGestureHint() {
+    if (!currentState.gestureHintDismissed) {
+      currentState.gestureHintDismissed = true;
+      persistState();
+    }
+    return { ok: true, gestureHintDismissed: true };
   }
 
   function resetAvatar() {
@@ -148,7 +167,6 @@
     return { ok: true, zeroPii: true };
   }
 
-  // AL-1103: Aether Thread Mission Rewards & Zero-P2W Cosmetic Unlocks
   const UNLOCK_CATALOG = Object.freeze({
     cape_solar_weave: Object.freeze({ id: 'cape_solar_weave', field: 'capeTrim', value: 'solar_weave', cost: 50, label: '✨ Solar Weave Trim' }),
     cape_prism_edge: Object.freeze({ id: 'cape_prism_edge', field: 'capeTrim', value: 'prism_edge', cost: 100, label: '💎 Prism Edge Trim' }),
@@ -213,16 +231,14 @@
     VALID_VISORS,
     VALID_DYES,
     VALID_GEARS,
-    VALID_TURN_MODES,
     loadState,
     persistState,
     getState,
     setMode,
     setAvatarField,
     toggleCape,
-    setSnapTurnMode,
-    toggleVignette,
     toggleReducedMotion,
+    dismissGestureHint,
     resetAvatar,
     resetState,
   });

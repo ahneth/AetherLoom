@@ -1,4 +1,4 @@
-/* AetherLoom v1.0.0 — Build 20261207_1140 | Last Modified: 2026-12-07 11:40 HKT | File: js/controls.js | Author: Kai Lindqvist (17) & Elena Park (16) | Multi-Modal Input Pipeline (Desktop WASD/Mouse + Mobile Dual-Thumbstick + VR Hooks) */
+/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: js/controls.js | Author: Kai Lindqvist (17) & Elena Park (16) | Multi-Modal 3rd-Person Input Pipeline (Desktop WASD/Mouse + Mobile Thumbstick + Orbit/Zoom) */
 (function (global) {
   'use strict';
 
@@ -7,7 +7,6 @@
     strafe: 0,
     jumpRequested: false,
     glideToggle: false,
-    turnDelta: 0,
   };
 
   const pressedKeys = new Set();
@@ -33,10 +32,14 @@
       if (e.code === 'Space') {
         inputState.jumpRequested = true;
         if (typeof callbacks.onJump === 'function') callbacks.onJump();
-      } else if (e.code === 'KeyQ' && typeof callbacks.onSnapTurn === 'function') {
-        callbacks.onSnapTurn(-1);
-      } else if (e.code === 'KeyE' && typeof callbacks.onSnapTurn === 'function') {
-        callbacks.onSnapTurn(1);
+      } else if (e.code === 'KeyQ' && typeof callbacks.onOrbitStep === 'function') {
+        callbacks.onOrbitStep(-1);
+      } else if (e.code === 'KeyE' && typeof callbacks.onOrbitStep === 'function') {
+        callbacks.onOrbitStep(1);
+      } else if ((e.code === 'Equal' || e.code === 'NumpadAdd') && typeof callbacks.onZoomStep === 'function') {
+        callbacks.onZoomStep(-1.5);
+      } else if ((e.code === 'Minus' || e.code === 'NumpadSubtract') && typeof callbacks.onZoomStep === 'function') {
+        callbacks.onZoomStep(1.5);
       }
     });
 
@@ -49,6 +52,7 @@
     const stickKnob = document.getElementById('alStickMoveKnob');
     if (stickPad && stickKnob) {
       let dragging = false;
+      let stickPointerId = null;
       const updateStick = (clientX, clientY) => {
         const rect = stickPad.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
@@ -65,18 +69,22 @@
         inputState.strafe = Number((dx / maxR).toFixed(2));
         inputState.forward = Number((-dy / maxR).toFixed(2));
       };
-      const resetStick = () => {
+      const resetStick = (e) => {
+        if (stickPointerId !== null && e && e.pointerId !== undefined && e.pointerId !== stickPointerId) return;
         dragging = false;
+        stickPointerId = null;
         stickKnob.style.transform = 'translate(0px, 0px)';
         inputState.strafe = 0;
         inputState.forward = 0;
       };
       stickPad.addEventListener('pointerdown', (e) => {
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
         dragging = true;
+        stickPointerId = e.pointerId;
         updateStick(e.clientX, e.clientY);
       });
       window.addEventListener('pointermove', (e) => {
-        if (dragging) updateStick(e.clientX, e.clientY);
+        if (dragging && e.pointerId === stickPointerId) updateStick(e.clientX, e.clientY);
       });
       window.addEventListener('pointerup', resetStick);
       window.addEventListener('pointercancel', resetStick);
