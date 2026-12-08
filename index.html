@@ -1,26 +1,24 @@
-<!-- AetherLoom v1.0.0 — Build 20261207_1140 | Last Modified: 2026-12-07 11:40 HKT | File: index.html | Author: Kai Lindqvist (17) & Elena Park (16) | Approved by: Victor Lin (03), Ronan Sterling-Kwan (15) & Aria Vance-Sato (14) | Sprint: APPROVED_SPRINT_20261205_071 (AL-1001..AL-1005) -->
+<!-- AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: index.html | Author: Kai Lindqvist (17) & Elena Park (16) | Approved by: Victor Lin (03), Ronan Sterling-Kwan (15) & Aria Vance-Sato (14) | Sprint: APPROVED_SPRINT_20261208_081 (AL-102-01..04) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AetherLoom v1.0.0 — 3D / WebXR Sky-Island Sandbox</title>
+  <title>AetherLoom v1.0.2 — 3D Third-Person Sky-Island Sandbox</title>
   <link id="alFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23facc15%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpolygon%20points%3D%2232%2C4%2058%2C26%2032%2C60%206%2C26%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%230f172a%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%2232%2C14%2046%2C26%2032%2C46%2018%2C26%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.85%22%2F%3E%3C%2Fsvg%3E" />
   <link rel="stylesheet" href="css/aetherloom.css" />
 </head>
 <body>
   <div id="alAppShell" class="al-app-shell">
-    <!-- 3D / WebXR Sunlit Kinetic-Origami Sky-Island Canvas -->
+    <!-- 3D Third-Person Sunlit Kinetic-Origami Sky-Island Canvas -->
     <canvas id="alViewportCanvas" class="al-viewport-canvas" width="1280" height="720" aria-label="AetherLoom 3D Sky-Island Viewport"></canvas>
-    <!-- Dynamic VR Comfort Peripheral Vignette -->
-    <div id="alComfortVignette" class="al-comfort-vignette" aria-hidden="true"></div>
 
     <!-- Top Minimal-Word Diegetic HUD Bar (2-3 Word Labels) -->
     <header class="al-hud-top" role="banner">
       <div class="al-brand-pill">
         <span class="al-brand-gem" aria-hidden="true">🪁</span>
         <span class="al-brand-title">AetherLoom</span>
-        <span id="alVersionPill" class="al-chip-muted">v1.0.0</span>
+        <span id="alVersionPill" class="al-chip-muted">v1.0.2</span>
         <span id="alSoloStatusPill" class="al-chip-honest" aria-live="polite">Solo Sky • 0 Bots</span>
       </div>
       <nav class="al-hud-nav" role="navigation" aria-label="Primary Modes">
@@ -32,8 +30,7 @@
         <button id="btnModeClans" type="button" class="al-pill-btn" aria-pressed="false">🛡️ Clans</button>
         <button id="btnModePass" type="button" class="al-pill-btn al-btn-gold" aria-pressed="false">✨ Pass</button>
         <button id="btnModeWardrobe" type="button" class="al-pill-btn" aria-pressed="false">👕 Wardrobe</button>
-        <button id="btnEnterVr" type="button" class="al-pill-btn al-btn-vr">🥽 Enter VR</button>
-        <button id="btnOpenComfort" type="button" class="al-pill-btn" aria-expanded="false">🛡️ VR Comfort</button>
+        <button id="btnOpenCamera" type="button" class="al-pill-btn" aria-expanded="false">🎥 Camera</button>
       </nav>
     </header>
 
@@ -45,7 +42,11 @@
       <span id="alRingsBadge" class="al-stat-pill">✨ 0/6 Rings</span>
       <span id="alThreadBadge" class="al-stat-pill">🧵 0 Thread</span>
       <span id="alMissionActiveBadge" class="al-stat-pill">🎯 Free Explore</span>
+      <span id="alCameraBadge" class="al-stat-pill">🎥 3rd-Person • 9.0m</span>
     </div>
+
+    <!-- Minimal 1-Tap Touch Gesture Onboarding Pill (AL-102-02) -->
+    <button id="btnDismissGestureHint" type="button" class="al-gesture-hint-pill" aria-label="Dismiss Camera Gesture Hint">✋ Drag to Orbit • 🤏 Pinch to Zoom</button>
 
     <!-- Bottom-Left & Bottom-Right Mobile / Desktop Action Controls (Explore Mode) -->
     <div id="alExploreHudControls" class="al-explore-controls">
@@ -54,8 +55,10 @@
           <div id="alStickMoveKnob" class="al-joystick-knob"></div>
         </div>
         <div class="al-dpad-quick">
-          <button id="btnSnapTurnLeft" type="button" class="al-mini-btn" aria-label="Snap Turn Left">↺ Turn L</button>
-          <button id="btnSnapTurnRight" type="button" class="al-mini-btn" aria-label="Snap Turn Right">↻ Turn R</button>
+          <button id="btnOrbitLeft" type="button" class="al-mini-btn" aria-label="Orbit Camera Left">↺ Orbit L</button>
+          <button id="btnOrbitRight" type="button" class="al-mini-btn" aria-label="Orbit Camera Right">↻ Orbit R</button>
+          <button id="btnZoomOut" type="button" class="al-mini-btn" aria-label="Zoom Camera Out">➖ Zoom</button>
+          <button id="btnZoomIn" type="button" class="al-mini-btn" aria-label="Zoom Camera In">➕ Zoom</button>
         </div>
       </div>
 
@@ -161,7 +164,7 @@
           <button id="btnStartMissionParkour" type="button" class="al-opt-btn">⛰️ Vista Trial (+90🧵)</button>
         </div>
       </div>
-      <div id="alMissionProgressText" class="al-xr-status" role="status">🎯 Pick a mission to light 3D beacon trails</div>
+      <div id="alMissionProgressText" class="al-status-banner" role="status">🎯 Pick a mission to light 3D beacon trails</div>
       <div class="al-drawer-foot">
         <button id="btnAdvanceMissionBeacon" type="button" class="al-pill-btn al-btn-active">✨ Hit Beacon</button>
         <button id="btnAbortMission" type="button" class="al-mini-btn">✕ Stop</button>
@@ -257,7 +260,7 @@
           <button id="btnFinishArenaMatch" type="button" class="al-mini-btn">🏅 Finish</button>
         </div>
       </div>
-      <div id="alArenaStatusText" class="al-xr-status" role="status">🏆 Ready for Sky-Drift Race or 90s Build Duel</div>
+      <div id="alArenaStatusText" class="al-status-banner" role="status">🏆 Ready for Sky-Drift Race or 90s Build Duel</div>
     </aside>
 
     <!-- AL-1301 & AL-1302: Clans ("Weaves") & Collective Clan World Wonders Drawer -->
@@ -296,9 +299,10 @@
           <button id="btnContribSkyBridge" type="button" class="al-opt-btn">🌉 Sky-Bridge (+50🧵)</button>
         </div>
       </div>
-      <div id="alClanWondersStatusText" class="al-xr-status" role="status">🏛️ Wonders Completed: 0/3</div>
+      <div id="alClanWondersStatusText" class="al-status-banner" role="status">🏛️ Wonders Completed: 0/3</div>
       <div class="al-drawer-foot">
         <button id="btnEnterClanIsland" type="button" class="al-pill-btn al-btn-active">🏝️ Clan Island</button>
+          <button id="btnFocusClanWonder" type="button" class="al-opt-btn">🎯 Focus Wonder</button>
       </div>
     </aside>
 
@@ -319,31 +323,31 @@
           <button id="btnPreviewPassPrism" type="button" class="al-opt-btn" aria-pressed="false">💎 Prism Gala</button>
         </div>
       </div>
-      <div id="alPassPreviewStatusText" class="al-xr-status" role="status">✨ Preview Only — 0 Gameplay Power • 0 External Webhooks</div>
+      <div id="alPassPreviewStatusText" class="al-status-banner" role="status">✨ Preview Only — 0 Gameplay Power • 0 External Webhooks</div>
     </aside>
 
-    <!-- VR Comfort & Safety Panel (AL-1002 & AL-1004) -->
-    <div id="alComfortModal" class="al-comfort-modal" role="dialog" aria-modal="true" aria-labelledby="alComfortTitle" hidden>
+    <!-- 3rd-Person Camera Settings Panel (AL-P0-CAM-02 & AL-P0-CAM-03) -->
+    <div id="alCameraModal" class="al-camera-modal" role="dialog" aria-modal="true" aria-labelledby="alCameraTitle" hidden>
       <div class="al-drawer-head">
-        <h2 id="alComfortTitle" class="al-drawer-title">🛡️ VR Comfort</h2>
-        <button id="btnCloseComfort" type="button" class="al-mini-btn">✕ Close</button>
+        <h2 id="alCameraTitle" class="al-drawer-title">🎥 3rd-Person Camera</h2>
+        <button id="btnCloseCamera" type="button" class="al-mini-btn">✕ Close</button>
       </div>
       <div class="al-wardrobe-section">
-        <div class="al-section-label">Turn Mode</div>
+        <div class="al-section-label">Camera Distance (Pinch / Scroll)</div>
         <div class="al-pill-row">
-          <button id="btnTurnSnap30" type="button" class="al-opt-btn" aria-pressed="true">30° Snap</button>
-          <button id="btnTurnSnap45" type="button" class="al-opt-btn" aria-pressed="false">45° Snap</button>
-          <button id="btnTurnSmooth" type="button" class="al-opt-btn" aria-pressed="false">Smooth</button>
+          <button id="btnCamZoomNear" type="button" class="al-opt-btn" aria-pressed="false">Near (5.5m)</button>
+          <button id="btnCamZoomMid" type="button" class="al-opt-btn" aria-pressed="true">Mid (9.0m)</button>
+          <button id="btnCamZoomFar" type="button" class="al-opt-btn" aria-pressed="false">Far (14.5m)</button>
         </div>
       </div>
       <div class="al-wardrobe-section">
-        <div class="al-section-label">Motion Safety</div>
+        <div class="al-section-label">Camera Controls &amp; Motion</div>
         <div class="al-pill-row">
-          <button id="btnToggleVignette" type="button" class="al-opt-btn" aria-pressed="true">👁️ Vignette: ON</button>
+          <button id="btnCamReset" type="button" class="al-opt-btn">↺ Reset View</button>
           <button id="btnToggleReducedMotion" type="button" class="al-opt-btn" aria-pressed="false">✨ Motion: Full</button>
         </div>
       </div>
-      <div id="alXrStatusReadout" class="al-xr-status" role="status">🥽 WebXR Ready • Desktop &amp; Mobile Parity</div>
+      <div id="alCameraStatusReadout" class="al-status-banner" role="status">🎥 3rd-Person Follow • Swipe to Orbit • Pinch/Scroll to Zoom</div>
     </div>
 
     <div id="alToast" class="al-toast" role="status" aria-live="polite"></div>
@@ -352,7 +356,7 @@
   <script src="js/version.js"></script>
   <script src="js/state.js"></script>
   <script src="js/avatar.js"></script>
-  <script src="js/xr.js"></script>
+  <script src="js/camera.js"></script>
   <script src="js/controls.js"></script>
   <script src="js/missions.js"></script>
   <script src="js/builder.js"></script>
