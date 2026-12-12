@@ -1,10 +1,13 @@
-/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: js/controls.js | Author: Kai Lindqvist (17) & Elena Park (16) | Multi-Modal 3rd-Person Input Pipeline (Desktop WASD/Mouse + Mobile Thumbstick + Orbit/Zoom) */
+/* AetherLoom v1.2.1 — Build 20261212_0005 | Last Modified: 2026-12-12 00:05 HKT | File: js/controls.js | Author: Kai Lindqvist (17) & Elena Park (16) | AL-110-03: Overhauled 3rd-Person Navigation Pipeline (Deadzone Thumbstick + WASD/Sprint + 1-Tap Interact & Reset-Camera) */
 (function (global) {
   'use strict';
+
+  const STICK_DEADZONE = 0.08;
 
   const inputState = {
     forward: 0,
     strafe: 0,
+    sprint: false,
     jumpRequested: false,
     glideToggle: false,
   };
@@ -20,11 +23,19 @@
     if (pressedKeys.has('KeyA') || pressedKeys.has('ArrowLeft')) str -= 1;
     inputState.forward = fwd;
     inputState.strafe = str;
+    inputState.sprint = pressedKeys.has('ShiftLeft') || pressedKeys.has('ShiftRight');
+  }
+
+  function applyDeadzone(val) {
+    const n = Number(val || 0);
+    if (Math.abs(n) < STICK_DEADZONE) return 0;
+    const sign = n < 0 ? -1 : 1;
+    return Number((sign * ((Math.abs(n) - STICK_DEADZONE) / (1 - STICK_DEADZONE))).toFixed(2));
   }
 
   function bindInputListeners(callbacks = {}) {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
-      return { ok: true, mode: 'headless' };
+      return { ok: true, mode: 'headless', deadzone: STICK_DEADZONE };
     }
     window.addEventListener('keydown', (e) => {
       pressedKeys.add(e.code);
@@ -32,6 +43,10 @@
       if (e.code === 'Space') {
         inputState.jumpRequested = true;
         if (typeof callbacks.onJump === 'function') callbacks.onJump();
+      } else if (e.code === 'KeyF' && typeof callbacks.onInteract === 'function') {
+        callbacks.onInteract();
+      } else if (e.code === 'KeyR' && typeof callbacks.onResetCamera === 'function') {
+        callbacks.onResetCamera();
       } else if (e.code === 'KeyQ' && typeof callbacks.onOrbitStep === 'function') {
         callbacks.onOrbitStep(-1);
       } else if (e.code === 'KeyE' && typeof callbacks.onOrbitStep === 'function') {
@@ -57,7 +72,7 @@
         const rect = stickPad.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
-        const maxR = Math.max(18, rect.width * 0.36);
+        const maxR = Math.max(18, rect.width * 0.38);
         let dx = clientX - cx;
         let dy = clientY - cy;
         const dist = Math.hypot(dx, dy);
@@ -66,8 +81,8 @@
           dy = (dy / dist) * maxR;
         }
         stickKnob.style.transform = `translate(${Math.round(dx)}px, ${Math.round(dy)}px)`;
-        inputState.strafe = Number((dx / maxR).toFixed(2));
-        inputState.forward = Number((-dy / maxR).toFixed(2));
+        inputState.strafe = applyDeadzone(dx / maxR);
+        inputState.forward = applyDeadzone(-dy / maxR);
       };
       const resetStick = (e) => {
         if (stickPointerId !== null && e && e.pointerId !== undefined && e.pointerId !== stickPointerId) return;
@@ -90,7 +105,7 @@
       window.addEventListener('pointercancel', resetStick);
     }
 
-    return { ok: true, mode: 'interactive' };
+    return { ok: true, mode: 'interactive', deadzone: STICK_DEADZONE };
   }
 
   function getInputSnapshot() {
@@ -104,6 +119,8 @@
   }
 
   global.AetherControls = Object.freeze({
+    STICK_DEADZONE,
+    applyDeadzone,
     bindInputListeners,
     getInputSnapshot,
     consumeJumpRequest,

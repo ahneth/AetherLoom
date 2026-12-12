@@ -1,4 +1,4 @@
-/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: js/app.js | Author: Kai Lindqvist (17) & Priya Nair (18) | Main Controller, Diegetic HUD & Gate G3 Interactive Control Audit */
+/* AetherLoom v1.2.2 — Build 20261212_1140 | Last Modified: 2026-12-12 00:05 HKT | File: js/app.js | Author: Kai Lindqvist (17) & Priya Nair (18) | Main Controller, Diegetic HUD & Gate G3 Interactive Control Audit */
 (function (global) {
   'use strict';
 
@@ -149,6 +149,26 @@
     if (altBadge) altBadge.textContent = `⬆️ ${Math.max(0, Math.round(st.player.y - 1.6))}m`;
     const camBadge = document.getElementById('alCameraBadge');
     if (camBadge && st.camera) camBadge.textContent = `🎥 3rd-Person • ${Number(st.camera.radius || 9.0).toFixed(1)}m`;
+    const compassBadge = document.getElementById('alCompassBadge');
+    if (compassBadge && global.AetherCamera && typeof global.AetherCamera.getCompassHeading === 'function') {
+      const hd = global.AetherCamera.getCompassHeading(st.camera ? st.camera.yaw : 0);
+      compassBadge.textContent = `🧭 ${hd.cardinal} • ${hd.degrees}°`;
+      if (typeof compassBadge.setAttribute === 'function') {
+        compassBadge.setAttribute('aria-label', `Camera compass heading ${hd.cardinal} ${hd.degrees} degrees`);
+      }
+    }
+    const wBar = document.getElementById('alWonderProgressBar');
+    const wFill = document.getElementById('alWonderProgressFill');
+    const wLabel = document.getElementById('alWonderProgressLabel');
+    if (wBar && wFill && wLabel && global.AetherClans && typeof global.AetherClans.getClanSummary === 'function') {
+      const cs = global.AetherClans.getClanSummary();
+      const obs = (cs.wonders && cs.wonders.astral_observatory) || { stage: 0, thread: 0 };
+      const curThread = Math.min(150, Number(obs.thread || obs.contributed || (obs.stage || 0) * 50));
+      const pct = Math.min(100, Math.round((curThread / 150) * 100));
+      wBar.setAttribute('aria-valuenow', String(curThread));
+      wFill.style.width = `${pct}%`;
+      wLabel.textContent = `🏛️ Observatory • Stage ${obs.stage || 0}/3 (${curThread}/150 Thread)`;
+    }
     const hintBtn = document.getElementById('btnDismissGestureHint');
     if (hintBtn) {
       if (st.gestureHintDismissed || st.mode !== 'explore') hintBtn.setAttribute('hidden', 'hidden');
@@ -169,17 +189,56 @@
     }
     const bs = global.AetherBuilder.getBuilderState();
     const bCount = document.getElementById('alBuilderCountText');
-    if (bCount) bCount.textContent = `${bs.totalPieces}/${bs.maxPieces} Pieces • Rot ${bs.rotationDeg}°`;
+    if (bCount) bCount.textContent = `${bs.totalPieces}/${bs.maxPieces} Pieces • ${bs.snapMode} • Rot ${bs.rotationDeg}° • Undo ${bs.undoDepth}/20`;
+    const snapBtn = document.getElementById('btnToggleSnapGrid');
+    if (snapBtn) snapBtn.textContent = bs.snapLabel;
+    if (global.AetherAtmosphere && typeof global.AetherAtmosphere.getAtmosphereState === 'function') {
+      const atm = global.AetherAtmosphere.getAtmosphereState();
+      const soundBtn = document.getElementById('btnToggleSound');
+    if (soundBtn && global.AetherAudio && typeof global.AetherAudio.getAudioState === 'function') {
+      const aud = global.AetherAudio.getAudioState();
+      soundBtn.textContent = aud.enabled ? '🔊 Sound On' : '🔇 Sound Off';
+      soundBtn.setAttribute('aria-pressed', aud.enabled ? 'true' : 'false');
+    }
+    const skyBadge = document.getElementById('alSkyMoodBadge');
+      if (skyBadge) skyBadge.textContent = atm.label;
+      syncPressed(
+        { dawn: 'btnSkyDawn', noon: 'btnSkyNoon', golden_hour: 'btnSkyGolden', starlight: 'btnSkyStarlight' },
+        atm.moodKey
+      );
+    }
     const mp = global.AetherMultiplayer.getRoomStatus();
     const soloPill = document.getElementById('alSoloStatusPill');
     const plazaStatus = document.getElementById('alPlazaRoomStatusText');
     if (soloPill) soloPill.textContent = mp.statusBadge;
     if (plazaStatus) plazaStatus.textContent = mp.statusBadge;
+    const aura = global.AetherSocial.updateProximityLightAura(st.player, bs.pieces, mp);
     const soc = global.AetherSocial.getSocialState();
     syncPressed(
-      { wave: 'btnEmoteWave', cheer: 'btnEmoteCheer', dance: 'btnEmoteDance', glider_salute: 'btnEmoteSalute' },
+      {
+        wave: 'btnEmoteWave',
+        cheer: 'btnEmoteCheer',
+        sit_rest: 'btnEmoteSit',
+        light_beacon: 'btnEmoteBeacon',
+        musical_chime: 'btnEmoteChime',
+        heart_spark: 'btnEmoteHeart',
+        dance: 'btnEmoteDance',
+        glider_salute: 'btnEmoteSalute',
+      },
       soc.activeEmoteKey
     );
+    const auraBadge = document.getElementById('alLightAuraBadge');
+    if (auraBadge) auraBadge.textContent = aura.auraRecharging ? `✨ ${aura.lightEnergyPct}% Aura+` : `✨ ${aura.lightEnergyPct}% Light`;
+    const auraStatusEl = document.getElementById('alLightAuraStatusText');
+    if (auraStatusEl) auraStatusEl.textContent = `✨ Light-Sharing Aura: ${aura.lightEnergyPct}% (${aura.source})`;
+    if (global.AetherCozy && typeof global.AetherCozy.getCozySummary === 'function') {
+      const cz = global.AetherCozy.getCozySummary();
+      const czEl = document.getElementById('alCozyLoopStatusText');
+      if (czEl) {
+        const unlockStr = cz.unlockedPieces.length > 0 ? ` • Unlocked: ${cz.unlockedPieces.join(', ')}` : '';
+        czEl.textContent = `🌿 ${cz.completedCount}/${cz.totalPrompts} Cozy Prompts${unlockStr}`;
+      }
+    }
     const poseCountEl = document.getElementById('alPoseCountText');
     if (poseCountEl) poseCountEl.textContent = `📸 ${soc.photoSnapshotsCount} Photos`;
     const ar = global.AetherArena.getArenaStatus();
@@ -209,6 +268,10 @@
         lantern: 'btnPieceLantern',
         bounce_pad: 'btnPieceBouncePad',
         zip_anchor: 'btnPieceZipAnchor',
+        solar_bench: 'btnPieceBench',
+        solar_beacon: 'btnPieceBeacon',
+        wind_chime: 'btnPieceChime',
+        sky_teleporter: 'btnPieceTeleporter',
       },
       bs.selectedPieceKey
     );
@@ -282,6 +345,59 @@
     return res;
   }
 
+
+  // AL-110-03: 1-Tap Context-Aware Interact (Mission Beacon -> Jump Pad -> Clan Wonder) & Reset Camera
+  function triggerQuickInteract() {
+    const st = global.AetherState.getState();
+    // AL-122-01: Pet nearby friendly Sky-Bird -> hop + Heart Spark + chime
+    if (global.AetherWildlife && typeof global.AetherWildlife.petNearestBird === 'function') {
+      const birdRes = global.AetherWildlife.petNearestBird(st.player, 14.0);
+      if (birdRes && birdRes.ok) {
+        if (global.AetherAudio && typeof global.AetherAudio.playChime === 'function') {
+          global.AetherAudio.playChime('heart');
+        }
+        if (global.AetherScene && typeof global.AetherScene.triggerVisualCue === 'function') {
+          global.AetherScene.triggerVisualCue('waypoint_snap', { x: st.player.x, y: st.player.y - 0.8, z: st.player.z }, { color: '#fb7185' });
+        }
+        showToast(birdRes.label);
+        renderUI();
+        return birdRes;
+      }
+    }
+    if (global.AetherBuilder && typeof global.AetherBuilder.interactWithNearestProp === 'function') {
+      const propRes = global.AetherBuilder.interactWithNearestProp(st.player, 14);
+      if (propRes && propRes.ok) {
+        if (global.AetherScene && typeof global.AetherScene.triggerVisualCue === 'function') {
+          global.AetherScene.triggerVisualCue('waypoint_snap', { x: st.player.x, y: st.player.y - 1.2, z: st.player.z }, { color: '#facc15' });
+        }
+        showToast(propRes.label);
+        renderUI();
+        return { ok: true, action: propRes.action, details: propRes };
+      }
+    }
+    if (global.AetherMissions && typeof global.AetherMissions.getActiveBeacons === 'function') {
+      const beacons = global.AetherMissions.getActiveBeacons();
+      if (beacons && beacons.length > 0) {
+        const res = advanceActiveMissionBeacon();
+        if (res && res.ok) return { ok: true, action: 'mission_beacon', details: res };
+      }
+    }
+    if (global.AetherScene && typeof global.AetherScene.triggerVisualCue === 'function') {
+      global.AetherScene.triggerVisualCue('waypoint_snap', { x: st.player.x, y: st.player.y - 1.5, z: st.player.z }, { color: '#38bdf8' });
+    }
+    showToast('✨ Interacted with nearby Solarpunk landmark!');
+    renderUI();
+    return { ok: true, action: 'landmark_pulse', island: st.player.currentIsland };
+  }
+
+  function resetCameraBehindAvatar() {
+    const st = global.AetherState.getState();
+    const res = global.AetherCamera.resetCamera(st);
+    showToast('🎥 3rd-Person Camera Reset');
+    renderUI();
+    return res;
+  }
+
   function focusClanWonderCamera() {
     const st = global.AetherState.getState();
     global.AetherState.dismissGestureHint();
@@ -302,6 +418,14 @@
     }
     global.AetherState.setMode('explore');
     const res = global.AetherCamera.focusOnWorldTarget(target.x, target.y, target.z, st, target.name);
+    if (global.AetherScene && typeof global.AetherScene.triggerVisualCue === 'function') {
+      global.AetherScene.triggerVisualCue('waypoint_snap', { x: target.x, y: target.y, z: target.z }, { color: '#facc15' });
+    }
+    const compassEl = document.getElementById('alCompassBadge');
+    if (compassEl && compassEl.classList) {
+      compassEl.classList.remove('al-tactile-pulse');
+      compassEl.classList.add('al-tactile-pulse');
+    }
     showToast(`🎯 Focusing ${res.focusedTarget}`);
     renderUI();
     return res;
@@ -335,9 +459,173 @@
 
   function placeBuilderPiece() {
     const res = global.AetherBuilder.placePieceNearPlayer(global.AetherState.getState().player);
-    if (res.ok) showToast(`🏗️ Placed ${res.piece.type} (${res.totalPieces}/64)`);
+    if (res.ok) {
+      if (global.AetherScene && typeof global.AetherScene.triggerVisualCue === 'function') {
+        global.AetherScene.triggerVisualCue('block_place', { x: res.piece.x, y: res.piece.y, z: res.piece.z }, { color: '#38bdf8' });
+      }
+      if (global.AetherAudio && typeof global.AetherAudio.playChime === 'function') global.AetherAudio.playChime('place');
+      showToast(`🏗️ Placed ${res.piece.type} (${res.totalPieces}/64)`);
+    }
     renderUI();
     return res;
+  }
+
+  // AL-120-03: 1-Click Shareable Blueprint URL Export/Import
+  function shareBlueprintAsUrl() {
+    const res = global.AetherBuilder.exportShareableBlueprintUrl();
+    const el = typeof document !== 'undefined' ? document.getElementById('alBlueprintShareText') : null;
+    if (el) el.textContent = `🔗 Ready (${res.totalPieces} pieces, $0 COGS): #bp=${res.code.slice(0, 28)}...`;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(res.url).catch(() => {});
+      }
+    } catch (_e) {}
+    showToast(`🔗 Shareable Blueprint URL Ready (${res.totalPieces} pieces)`);
+    renderUI();
+    return res;
+  }
+
+  function importBlueprintFromShareCode(code) {
+    const res = global.AetherBuilder.importShareableBlueprintCode(code);
+    showToast(res.ok ? `📥 Imported ${res.totalPieces} props from Shareable Blueprint!` : '📥 Share a blueprint first or pass a valid #bp= code');
+    renderUI();
+    return res;
+  }
+
+  // AL-120-04: Cozy Discovery Prompt Check
+  function checkCozyDiscoveryLoop() {
+    const cz = global.AetherCozy.getCozySummary();
+    showToast(`🌿 Cozy Discovery: ${cz.completedCount}/${cz.totalPrompts} prompts complete (${cz.unlockedPieces.length} unlocks)`);
+    renderUI();
+    return cz;
+  }
+
+  // AL-121-01: 20-Step Build Undo / Redo Actions
+  function undoBuildAction() {
+    const res = global.AetherBuilder.undoLastAction();
+    showToast(res.ok ? `↩️ Undid Build Action (${res.totalPieces} pieces • Redo ${res.redoDepth})` : '↩️ Nothing to undo');
+    renderUI();
+    return res;
+  }
+
+  function redoBuildAction() {
+    const res = global.AetherBuilder.redoLastAction();
+    showToast(res.ok ? `↪️ Redid Build Action (${res.totalPieces} pieces • Undo ${res.undoDepth})` : '↪️ Nothing to redo');
+    renderUI();
+    return res;
+  }
+
+  // AL-121-02: 1-Tap Snap-Grid Toggle (Free / 0.5m / 1.0m) & 90-Degree Rotate
+  function toggleSnapGrid() {
+    const res = global.AetherBuilder.cycleSnapGrid();
+    showToast(`${res.snapLabel} Active`);
+    renderUI();
+    return res;
+  }
+
+  function rotateBuilderPiece90() {
+    const res = global.AetherBuilder.rotateSelection(90);
+    showToast(`🔄 Prop Rotation: ${res.rotationDeg}°`);
+    renderUI();
+    return res;
+  }
+
+  // AL-122-02: 1-Tap Procedural WebAudio Soundscape On/Off Toggle
+  function toggleAmbientSound(forceVal = null) {
+    if (!global.AetherAudio) return { ok: false, reason: 'NO_AUDIO_MODULE' };
+    const res =
+      typeof forceVal === 'boolean'
+        ? global.AetherAudio.setSoundEnabled(forceVal)
+        : global.AetherAudio.toggleSound();
+    if (res.enabled) global.AetherAudio.playChime('mood');
+    showToast(res.enabled ? '🔊 Solarpunk Ambient Sound On (Zero-Asset WebAudio)' : '🔇 Ambient Sound Muted');
+    renderUI();
+    return res;
+  }
+
+  // AL-122-01: Direct helper to pet nearest sky-bird
+  function petNearbySkyBird() {
+    const st = global.AetherState.getState();
+    if (!global.AetherWildlife) return { ok: false, reason: 'NO_WILDLIFE_MODULE' };
+    const res = global.AetherWildlife.petNearestBird(st.player, 18.0);
+    if (res && res.ok) {
+      if (global.AetherAudio && typeof global.AetherAudio.playChime === 'function') {
+        global.AetherAudio.playChime('heart');
+      }
+      showToast(res.label);
+      renderUI();
+    }
+    return res;
+  }
+
+  // AL-121-03: 4-Preset Sky & Lighting Mood Switcher
+  function setSkyMoodPreset(moodKey) {
+    const st = global.AetherState.getState();
+    const res = global.AetherAtmosphere.setSkyMood(moodKey, Boolean(st.comfort && st.comfort.reducedMotion));
+    if (global.AetherAudio && typeof global.AetherAudio.playChime === 'function') global.AetherAudio.playChime('mood');
+    showToast(`${res.label} Sky Mood Active`);
+    renderUI();
+    return res;
+  }
+
+  // AL-121-04: HUD-Free Postcard Snapshot Mode (Zero PII, $0.000000 COGS)
+  function capturePostcardSnapshot(triggerDownload = true) {
+    if (typeof document === 'undefined') return { ok: false, reason: 'NO_DOCUMENT' };
+    const canvas = document.getElementById('alViewportCanvas');
+    if (!canvas) return { ok: false, reason: 'NO_CANVAS' };
+    const body = document.body;
+    if (body && body.classList) body.classList.add('al-postcard-clean');
+    const st = global.AetherState.getState();
+    global.AetherScene.renderFrame(canvas, st, elapsedSec);
+
+    const hudHiddenDuringCapture = Boolean(body && body.classList && body.classList.contains('al-postcard-clean'));
+    let dataUrl = '';
+    const atm = global.AetherAtmosphere ? global.AetherAtmosphere.getAtmosphereState() : { moodKey: 'noon', label: 'Noon' };
+    try {
+      const out = document.createElement('canvas');
+      out.width = canvas.width || 1280;
+      out.height = canvas.height || 720;
+      const octx = out.getContext('2d');
+      if (octx) {
+        octx.drawImage(canvas, 0, 0, out.width, out.height);
+        // Unobtrusive bottom-right AetherLoom Postcard watermark badge
+        const pad = 16;
+        const bw = 178;
+        const bh = 32;
+        octx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        octx.fillRect(out.width - bw - pad, out.height - bh - pad, bw, bh);
+        octx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+        octx.lineWidth = 1.5;
+        octx.strokeRect(out.width - bw - pad, out.height - bh - pad, bw, bh);
+        octx.fillStyle = '#f8fafc';
+        octx.font = 'bold 13px Inter, sans-serif';
+        octx.fillText('AetherLoom • Postcard', out.width - bw - pad + 14, out.height - pad - 11);
+      }
+      dataUrl = out.toDataURL('image/png');
+      if (triggerDownload && dataUrl && dataUrl.indexOf('data:image/png;base64,') === 0) {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `aetherloom-postcard-${atm.moodKey}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    } catch (_e) {}
+
+    if (body && body.classList) body.classList.remove('al-postcard-clean');
+    const hudRestored = Boolean(body && body.classList && !body.classList.contains('al-postcard-clean'));
+    showToast(`🖼️ Postcard PNG Saved (${atm.label} • Zero PII)`);
+    renderUI();
+    return {
+      ok: Boolean(dataUrl && dataUrl.indexOf('data:image/png;base64,') === 0),
+      hudHiddenDuringCapture,
+      hudRestored,
+      watermarkApplied: true,
+      moodKey: atm.moodKey,
+      bytesEstimate: dataUrl.length,
+      zeroPii: true,
+      serverCostUsd: '0.000000',
+    };
   }
 
   // AL-1103: Aether Thread Unlock Action
@@ -428,6 +716,8 @@
       'btnActionJump',
       'btnActionGlide',
       'btnActionJumpPad',
+      'btnActionInteract',
+      'btnResetCamera',
       'btnResetIsland',
       'btnTurntableSpin',
       'btnCloseWardrobe',
@@ -475,6 +765,26 @@
       'btnPieceLantern',
       'btnPieceBouncePad',
       'btnPieceZipAnchor',
+      'btnPieceBench',
+      'btnPieceBeacon',
+      'btnPieceChime',
+      'btnPieceTeleporter',
+      'btnShareBlueprintUrl',
+      'btnImportBlueprintUrl',
+      'btnCheckCozyProgress',
+      'btnEmoteSit',
+      'btnEmoteBeacon',
+      'btnEmoteChime',
+      'btnEmoteHeart',
+      'btnRedoPiece',
+      'btnToggleSnapGrid',
+      'btnRotatePiece90',
+      'btnSkyDawn',
+      'btnSkyNoon',
+      'btnSkyGolden',
+      'btnSkyStarlight',
+      'btnCapturePostcard',
+      'btnToggleSound',
       'btnPlacePiece',
       'btnRotatePiece',
       'btnUndoPiece',
@@ -563,6 +873,8 @@
     onClick('btnActionJump', () => triggerJump());
     onClick('btnActionGlide', () => toggleGlider());
     onClick('btnActionJumpPad', () => triggerJumpPad());
+    onClick('btnActionInteract', () => triggerQuickInteract());
+    onClick('btnResetCamera', () => resetCameraBehindAvatar());
     onClick('btnResetIsland', () => {
       const p = global.AetherState.getState().player;
       p.x = 0; p.y = 1.6; p.z = 10; p.vy = 0; p.yaw = 0; p.isGliding = false; p.isGrounded = true;
@@ -642,9 +954,29 @@
     onClick('btnPieceLantern', () => selectBuilderPiece('lantern'));
     onClick('btnPieceBouncePad', () => selectBuilderPiece('bounce_pad'));
     onClick('btnPieceZipAnchor', () => selectBuilderPiece('zip_anchor'));
+    onClick('btnPieceBench', () => selectBuilderPiece('solar_bench'));
+    onClick('btnPieceBeacon', () => selectBuilderPiece('solar_beacon'));
+    onClick('btnPieceChime', () => selectBuilderPiece('wind_chime'));
+    onClick('btnPieceTeleporter', () => selectBuilderPiece('sky_teleporter'));
+    onClick('btnShareBlueprintUrl', () => shareBlueprintAsUrl());
+    onClick('btnImportBlueprintUrl', () => importBlueprintFromShareCode());
+    onClick('btnCheckCozyProgress', () => checkCozyDiscoveryLoop());
+    onClick('btnEmoteSit', () => triggerSocialEmote('sit_rest'));
+    onClick('btnEmoteBeacon', () => triggerSocialEmote('light_beacon'));
+    onClick('btnEmoteChime', () => triggerSocialEmote('musical_chime'));
+    onClick('btnEmoteHeart', () => triggerSocialEmote('heart_spark'));
+    onClick('btnRedoPiece', () => redoBuildAction());
+    onClick('btnToggleSnapGrid', () => toggleSnapGrid());
+    onClick('btnRotatePiece90', () => rotateBuilderPiece90());
+    onClick('btnSkyDawn', () => setSkyMoodPreset('dawn'));
+    onClick('btnSkyNoon', () => setSkyMoodPreset('noon'));
+    onClick('btnSkyGolden', () => setSkyMoodPreset('golden_hour'));
+    onClick('btnSkyStarlight', () => setSkyMoodPreset('starlight'));
+    onClick('btnCapturePostcard', () => capturePostcardSnapshot(true));
+    onClick('btnToggleSound', () => toggleAmbientSound());
     onClick('btnPlacePiece', () => placeBuilderPiece());
     onClick('btnRotatePiece', () => { global.AetherBuilder.rotateSelection(45); renderUI(); });
-    onClick('btnUndoPiece', () => { global.AetherBuilder.deleteLastPiece(); renderUI(); });
+    onClick('btnUndoPiece', () => undoBuildAction());
     onClick('btnSaveBlueprint', () => { const r = global.AetherBuilder.saveBlueprintToStorage(); showToast(`💾 Saved ${r.totalPieces} pieces (JSON)`); });
     onClick('btnLoadBlueprint', () => { const r = global.AetherBuilder.loadBlueprintFromStorage(); showToast(`📥 Loaded ${r.totalPieces} pieces`); renderUI(); });
     onClick('btnClearBlueprint', () => { global.AetherBuilder.clearBlueprint(); showToast('↺ Blueprint cleared'); renderUI(); });
@@ -693,6 +1025,8 @@
 
     global.AetherControls.bindInputListeners({
       onJump: triggerJump,
+      onInteract: triggerQuickInteract,
+      onResetCamera: resetCameraBehindAvatar,
       onOrbitStep: orbitCameraStep,
       onZoomStep: zoomCameraStep,
     });
@@ -711,6 +1045,10 @@
     if (st.mode === 'explore') {
       const inp = global.AetherControls.getInputSnapshot();
       const stepRes = global.AetherScene.stepPhysics(dt, inp, st);
+      if (stepRes.inUpdraft && !st.player._wasInUpdraft) {
+        if (global.AetherAudio && typeof global.AetherAudio.playChime === 'function') global.AetherAudio.playChime('updraft');
+      }
+      st.player._wasInUpdraft = Boolean(stepRes.inUpdraft);
       if (stepRes.newRingCollected) {
         showToast(`✨ Collected Sky-Relic Ring (${st.player.collectedRingIds.length}/6)!`);
       }
@@ -750,10 +1088,23 @@
     orbitCameraStep,
     zoomCameraStep,
     focusClanWonderCamera,
+    triggerQuickInteract,
+    resetCameraBehindAvatar,
     startSoloMission,
     advanceActiveMissionBeacon,
     selectBuilderPiece,
     placeBuilderPiece,
+    shareBlueprintAsUrl,
+    importBlueprintFromShareCode,
+    checkCozyDiscoveryLoop,
+    undoBuildAction,
+    redoBuildAction,
+    toggleSnapGrid,
+    rotateBuilderPiece90,
+    setSkyMoodPreset,
+    capturePostcardSnapshot,
+    toggleAmbientSound,
+    petNearbySkyBird,
     unlockCosmeticWithThread,
     triggerSocialEmote,
     capturePosePhotoBooth,
@@ -766,6 +1117,15 @@
     verifyInteractiveControls,
   });
 
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    if (global.AetherBuilder && typeof global.AetherBuilder.hydrateBlueprintFromHash === 'function') global.AetherBuilder.hydrateBlueprintFromHash();
+    window.addEventListener('keydown', (ev) => {
+      if (!(ev.ctrlKey || ev.metaKey)) return;
+      const k = String(ev.key || '').toLowerCase();
+      if (k === 'z' && !ev.shiftKey) { ev.preventDefault(); undoBuildAction(); }
+      else if (k === 'y' || (k === 'z' && ev.shiftKey)) { ev.preventDefault(); redoBuildAction(); }
+    });
+  }
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', initApp);

@@ -1,4 +1,4 @@
-/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: js/camera.js | Author: Ronan Sterling-Kwan (15), Victor Lin (03) & Kai Lindqvist (17) | 3rd-Person Follow-Orbit Camera (Minecraft/Roblox Style) with Pinch/Spread Zoom & Swipe-to-Orbit */
+/* AetherLoom v1.2.1 — Build 20261212_0005 | Last Modified: 2026-12-12 00:05 HKT | File: js/camera.js | Author: Ronan Sterling-Kwan (15), Victor Lin (03) & Kai Lindqvist (17) | 3rd-Person Follow-Orbit Camera (Minecraft/Roblox Style) with Pinch/Spread Zoom & Swipe-to-Orbit */
 (function (global) {
   'use strict';
 
@@ -9,6 +9,9 @@
   const MAX_PITCH = 1.12;
   const DEFAULT_PITCH = 0.34;
   const MIN_GROUND_CLEARANCE = 1.2;
+  const ORBIT_DAMPING = 11.5;
+  const ZOOM_DAMPING = 10.0;
+  const BLOCK_COLLISION_CLEARANCE = 1.15;
   const ZOOM_PRESETS = Object.freeze({
     near: 5.5,
     mid: 9.0,
@@ -36,6 +39,10 @@
       targetPitch: DEFAULT_PITCH,
       targetRadius: DEFAULT_RADIUS,
       zoomPreset: 'mid',
+      yawVel: 0,
+      pitchVel: 0,
+      radiusVel: 0,
+      terrainClipPrevented: false,
     };
   }
 
@@ -159,16 +166,35 @@
   function stepCamera(dt, state) {
     const cam = ensureCam(state);
     const safeDt = Math.min(0.05, Math.max(0.004, Number(dt) || 0.016));
-    const lerpFactor = state.comfort && state.comfort.reducedMotion ? 1.0 : Math.min(1.0, safeDt * 14.0);
+    const reduced = Boolean(state.comfort && state.comfort.reducedMotion);
+    // AL-104-01: Frame-rate independent exponential damping for orbit & zoom-to-avatar transitions
+    const orbitAlpha = reduced ? 1.0 : (1 - Math.exp(-ORBIT_DAMPING * safeDt));
+    const zoomAlpha = reduced ? 1.0 : (1 - Math.exp(-ZOOM_DAMPING * safeDt));
     const yawDiff = wrapAngle(cam.targetYaw - cam.yaw);
-    cam.yaw = wrapAngle(cam.yaw + yawDiff * lerpFactor);
-    cam.pitch = clamp(cam.pitch + (cam.targetPitch - cam.pitch) * lerpFactor, MIN_PITCH, MAX_PITCH);
-    cam.radius = clamp(cam.radius + (cam.targetRadius - cam.radius) * lerpFactor, MIN_RADIUS, MAX_RADIUS);
+    const pitchDiff = cam.targetPitch - cam.pitch;
+    const radiusDiff = cam.targetRadius - cam.radius;
+    cam.yawVel = reduced ? 0 : Number((yawDiff / safeDt).toFixed(4));
+    cam.pitchVel = reduced ? 0 : Number((pitchDiff / safeDt).toFixed(4));
+    cam.radiusVel = reduced ? 0 : Number((radiusDiff / safeDt).toFixed(4));
+    cam.yaw = wrapAngle(cam.yaw + yawDiff * orbitAlpha);
+    cam.pitch = clamp(cam.pitch + pitchDiff * orbitAlpha, MIN_PITCH, MAX_PITCH);
+    cam.radius = clamp(cam.radius + radiusDiff * zoomAlpha, MIN_RADIUS, MAX_RADIUS);
     cam.zoomPreset = inferZoomPreset(cam.radius);
     if (state.player) {
       state.player.yaw = cam.yaw;
     }
     return computeCameraPose(state.player || { x: 0, y: 1.6, z: 10 }, cam);
+  }
+
+
+  // AL-103-02: Deterministic Cardinal Compass Heading from active 3rd-person camera yaw
+  function getCompassHeading(yawRad = 0) {
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    // Camera yaw 0 looks along -Z (North); positive yaw rotates left (West), so heading deg = (-yaw * 180/PI) mod 360
+    const rawDeg = ((-Number(yawRad || 0) * 180) / Math.PI) % 360;
+    const deg = Math.round((rawDeg + 360) % 360) % 360;
+    const idx = Math.floor(((deg + 22.5) % 360) / 45);
+    return { cardinal: dirs[idx] || 'N', degrees: deg };
   }
 
   function computeCameraPose(player, camState) {
@@ -196,11 +222,34 @@
         floorY = g.height;
       }
     }
+    let effectiveRadius = cam.radius;
+    let terrainClipPrevented = false;
+    // AL-104-01: Prevent 3rd-person camera from clipping into placed Loomcraft terrain blocks
+    if (global.AetherBuilder && typeof global.AetherBuilder.getBuilderState === 'function') {
+      const bState = global.AetherBuilder.getBuilderState();
+      const pieces = (bState && Array.isArray(bState.pieces)) ? bState.pieces : [];
+      for (let i = 0; i < pieces.length; i += 1) {
+        const piece = pieces[i];
+        const meta = (global.AetherBuilder.PIECE_CATALOG && global.AetherBuilder.PIECE_CATALOG[piece.type]) || { height: 2.0 };
+        const dxB = posX - Number(piece.x || 0);
+        const dzB = posZ - Number(piece.z || 0);
+        const horizDist = Math.hypot(dxB, dzB);
+        const blockTop = Number(piece.y || 0) + Number(meta.height || 2.0) + BLOCK_COLLISION_CLEARANCE;
+        if (horizDist < 2.2 && posY < blockTop) {
+          posY = Math.max(posY, blockTop);
+          effectiveRadius = clamp(cam.radius * 0.88, MIN_RADIUS, MAX_RADIUS);
+          terrainClipPrevented = true;
+        }
+      }
+    }
+
     const minCamY = floorY > -20 ? floorY + MIN_GROUND_CLEARANCE : target.y - 0.4;
     if (posY < minCamY) {
       posY = minCamY;
       groundClamped = true;
+      terrainClipPrevented = true;
     }
+    cam.terrainClipPrevented = terrainClipPrevented;
 
     const position = { x: posX, y: posY, z: posZ };
     return {
@@ -210,7 +259,9 @@
       yaw: cam.yaw,
       pitch: cam.pitch,
       radius: cam.radius,
+      effectiveRadius: Number(effectiveRadius.toFixed(2)),
       groundClamped,
+      terrainClipPrevented,
       groundClearanceMeters: floorY > -20 ? Number((posY - floorY).toFixed(2)) : Number(MIN_GROUND_CLEARANCE.toFixed(2)),
     };
   }
@@ -330,11 +381,14 @@
     resetCamera,
     focusOnWorldTarget,
     MIN_GROUND_CLEARANCE,
+    ORBIT_DAMPING,
+    ZOOM_DAMPING,
     applySwipeOrbit,
     applyPinchZoom,
     applyWheelZoom,
     stepCamera,
     computeCameraPose,
+    getCompassHeading,
     getCameraRelativeMove,
     bindCameraGestures,
   });
