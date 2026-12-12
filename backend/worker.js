@@ -1,4 +1,4 @@
-/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: backend/worker.js | Author: Priya Nair (18) & Victor Lin (03) | AL-1201: Cloudflare Durable Objects WebSocket Multiplayer Sky-Plaza (Zero PII, Zero Synthetic Bots, $0.000000 Free Tier) */
+/* AetherLoom v1.2.1 — Build 20261212_0005 | Last Modified: 2026-12-12 00:05 HKT | File: backend/worker.js | Author: Priya Nair (18) & Victor Lin (03) | AL-1201: Cloudflare Durable Objects WebSocket Multiplayer Sky-Plaza (Zero PII, Zero Synthetic Bots, $0.000000 Free Tier) */
 export class AetherPlazaRoom {
   constructor(state, env) {
     this.state = state;
@@ -14,7 +14,7 @@ export class AetherPlazaRoom {
           ok: true,
           service: 'AetherPlazaRoom',
           version: '1.0.0',
-          buildId: '20261208_1140',
+          buildId: '20261212_0005',
           livePeers: this.sessions.size,
           syntheticPlayersCount: 0,
           zeroPii: true,
