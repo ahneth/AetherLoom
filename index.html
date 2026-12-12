@@ -1,11 +1,13 @@
-<!-- AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: index.html | Author: Kai Lindqvist (17) & Elena Park (16) | Approved by: Victor Lin (03), Ronan Sterling-Kwan (15) & Aria Vance-Sato (14) | Sprint: APPROVED_SPRINT_20261208_081 (AL-102-01..04) -->
+<!-- AetherLoom v1.2.2 — Build 20261212_1140 | Last Modified: 2026-12-12 00:05 HKT | File: index.html | Author: Kai Lindqvist (17) & Elena Park (16) | Approved by: Victor Lin (03), Ronan Sterling-Kwan (15) & Aria Vance-Sato (14) | Sprint: APPROVED_SPRINT_20261211_096 (AL-121-01..04) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AetherLoom v1.0.2 — 3D Third-Person Sky-Island Sandbox</title>
-  <link id="alFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23facc15%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpolygon%20points%3D%2232%2C4%2058%2C26%2032%2C60%206%2C26%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%230f172a%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%2232%2C14%2046%2C26%2032%2C46%2018%2C26%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.85%22%2F%3E%3C%2Fsvg%3E" />
+  <title>AetherLoom v1.2.2 — 3D Third-Person Sky-Island Sandbox</title>
+  <link rel="manifest" href="manifest.json" />
+  <link id="alFavicon" rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link id="alAppleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="stylesheet" href="css/aetherloom.css" />
 </head>
 <body>
@@ -13,12 +15,13 @@
     <!-- 3D Third-Person Sunlit Kinetic-Origami Sky-Island Canvas -->
     <canvas id="alViewportCanvas" class="al-viewport-canvas" width="1280" height="720" aria-label="AetherLoom 3D Sky-Island Viewport"></canvas>
 
-    <!-- Top Minimal-Word Diegetic HUD Bar (2-3 Word Labels) -->
+    <!-- Top Flow-Stacked Diegetic HUD Container (P1-20261210-02 Zero-Overlap Fix) -->
+    <div id="alHudTopStack" class="al-hud-top-stack">
     <header class="al-hud-top" role="banner">
       <div class="al-brand-pill">
-        <span class="al-brand-gem" aria-hidden="true">🪁</span>
+        <img id="alBrandLogoImg" class="al-brand-logo" src="favicon-32.png" alt="AetherLoom Solarpunk Sky-Island Emblem" width="24" height="24" />
         <span class="al-brand-title">AetherLoom</span>
-        <span id="alVersionPill" class="al-chip-muted">v1.0.2</span>
+        <span id="alVersionPill" class="al-chip-muted">v1.2.2</span>
         <span id="alSoloStatusPill" class="al-chip-honest" aria-live="polite">Solo Sky • 0 Bots</span>
       </div>
       <nav class="al-hud-nav" role="navigation" aria-label="Primary Modes">
@@ -31,18 +34,23 @@
         <button id="btnModePass" type="button" class="al-pill-btn al-btn-gold" aria-pressed="false">✨ Pass</button>
         <button id="btnModeWardrobe" type="button" class="al-pill-btn" aria-pressed="false">👕 Wardrobe</button>
         <button id="btnOpenCamera" type="button" class="al-pill-btn" aria-expanded="false">🎥 Camera</button>
+        <button id="btnToggleSound" type="button" class="al-pill-btn al-sound-btn" aria-pressed="true" aria-label="Toggle Procedural Ambient Sound">🔊 Sound On</button>
       </nav>
     </header>
 
     <!-- Floating Telemetry Strip (Minimal Diegetic Readout) -->
     <div class="al-telemetry-strip" role="status" aria-live="polite">
       <span id="alIslandBadge" class="al-stat-pill">🏝️ Solar Plaza</span>
+      <span id="alCompassBadge" tabindex="0" class="al-stat-pill">🧭 N • 0°</span>
       <span id="alAltitudeBadge" class="al-stat-pill">⬆️ 0m</span>
       <span id="alGearActiveBadge" class="al-stat-pill">🪽 Glider Wings</span>
       <span id="alRingsBadge" class="al-stat-pill">✨ 0/6 Rings</span>
       <span id="alThreadBadge" class="al-stat-pill">🧵 0 Thread</span>
       <span id="alMissionActiveBadge" class="al-stat-pill">🎯 Free Explore</span>
+      <span id="alSkyMoodBadge" class="al-stat-pill">☀️ Noon</span>
+      <span id="alLightAuraBadge" class="al-stat-pill">✨ 100% Light</span>
       <span id="alCameraBadge" class="al-stat-pill">🎥 3rd-Person • 9.0m</span>
+    </div>
     </div>
 
     <!-- Minimal 1-Tap Touch Gesture Onboarding Pill (AL-102-02) -->
@@ -66,6 +74,8 @@
         <button id="btnActionJump" type="button" class="al-action-btn al-btn-gold">⬆️ Jump</button>
         <button id="btnActionGlide" type="button" class="al-action-btn al-btn-cyan" aria-pressed="false">🪂 Glide</button>
         <button id="btnActionJumpPad" type="button" class="al-action-btn al-btn-emerald">⚡ Jump Pad</button>
+        <button id="btnActionInteract" type="button" class="al-action-btn al-btn-cyan" aria-label="Interact with Nearby Beacon, Pad, or Wonder">✨ Interact</button>
+        <button id="btnResetCamera" type="button" class="al-mini-btn" aria-label="Reset 3rd-Person Camera">🎥 Reset Cam</button>
         <button id="btnResetIsland" type="button" class="al-mini-btn">🏝️ Recenter</button>
       </div>
     </div>
@@ -165,6 +175,13 @@
         </div>
       </div>
       <div id="alMissionProgressText" class="al-status-banner" role="status">🎯 Pick a mission to light 3D beacon trails</div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">🌿 Cozy Discovery Prompts (Zero Grind)</div>
+        <div id="alCozyLoopStatusText" class="al-status-banner" role="status">🌿 0/3 Cozy Prompts • Light 3 Beacons, Rest on Bench, Play 3 Chimes</div>
+        <div class="al-pill-row">
+          <button id="btnCheckCozyProgress" type="button" class="al-opt-btn">🌿 Cozy Check</button>
+        </div>
+      </div>
       <div class="al-drawer-foot">
         <button id="btnAdvanceMissionBeacon" type="button" class="al-pill-btn al-btn-active">✨ Hit Beacon</button>
         <button id="btnAbortMission" type="button" class="al-mini-btn">✕ Stop</button>
@@ -188,14 +205,29 @@
           <button id="btnPieceLantern" type="button" class="al-opt-btn" aria-pressed="false">🏮 Lantern</button>
           <button id="btnPieceBouncePad" type="button" class="al-opt-btn" aria-pressed="false">⚡ Bounce Pad</button>
           <button id="btnPieceZipAnchor" type="button" class="al-opt-btn" aria-pressed="false">🪝 Zip Anchor</button>
+          <button id="btnPieceBench" type="button" class="al-opt-btn" aria-pressed="false">🪑 Solar Bench</button>
+          <button id="btnPieceBeacon" type="button" class="al-opt-btn" aria-pressed="false">🔥 Solar Beacon</button>
+          <button id="btnPieceChime" type="button" class="al-opt-btn" aria-pressed="false">🔔 Wind Chime</button>
+          <button id="btnPieceTeleporter" type="button" class="al-opt-btn" aria-pressed="false">🌀 Teleporter</button>
         </div>
       </div>
       <div class="al-wardrobe-section">
         <div class="al-section-label">Place &amp; Transform</div>
         <div class="al-pill-row">
           <button id="btnPlacePiece" type="button" class="al-pill-btn al-btn-active">➕ Place Piece</button>
+          <button id="btnToggleSnapGrid" type="button" class="al-opt-btn">📐 Snap: 1.0m</button>
+          <button id="btnRotatePiece90" type="button" class="al-opt-btn">🔄 Rotate 90°</button>
           <button id="btnRotatePiece" type="button" class="al-opt-btn">🔄 Rotate 45°</button>
-          <button id="btnUndoPiece" type="button" class="al-mini-btn">🗑️ Undo</button>
+          <button id="btnUndoPiece" type="button" class="al-mini-btn" aria-label="Undo Build Action (Ctrl+Z)">↩️ Undo</button>
+          <button id="btnRedoPiece" type="button" class="al-mini-btn" aria-label="Redo Build Action (Ctrl+Y)">↪️ Redo</button>
+        </div>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">🔗 1-Click Shareable Blueprint ($0 COGS)</div>
+        <div id="alBlueprintShareText" class="al-status-banner" role="status">🔗 Place props then share compact #bp= URL</div>
+        <div class="al-pill-row">
+          <button id="btnShareBlueprintUrl" type="button" class="al-opt-btn">🔗 Share URL</button>
+          <button id="btnImportBlueprintUrl" type="button" class="al-opt-btn">📥 Import URL</button>
         </div>
       </div>
       <div class="al-drawer-foot">
@@ -220,9 +252,14 @@
           <button id="btnEmoteWave" type="button" class="al-opt-btn" aria-pressed="true">👋 Wave</button>
           <button id="btnEmoteCheer" type="button" class="al-opt-btn" aria-pressed="false">🎉 Cheer</button>
           <button id="btnEmoteDance" type="button" class="al-opt-btn" aria-pressed="false">💃 Dance</button>
+          <button id="btnEmoteSit" type="button" class="al-opt-btn" aria-pressed="false">🪑 Sit / Rest</button>
+          <button id="btnEmoteBeacon" type="button" class="al-opt-btn" aria-pressed="false">🔥 Light Beacon</button>
+          <button id="btnEmoteChime" type="button" class="al-opt-btn" aria-pressed="false">🔔 Chime</button>
+          <button id="btnEmoteHeart" type="button" class="al-opt-btn" aria-pressed="false">💛 Heart Spark</button>
           <button id="btnEmoteSalute" type="button" class="al-opt-btn" aria-pressed="false">🪁 Salute</button>
         </div>
       </div>
+      <div id="alLightAuraStatusText" class="al-status-banner" role="status">✨ Light-Sharing Aura: 100% (Stand near a lit Solar Beacon or Plaza peer to recharge)</div>
       <div class="al-wardrobe-section">
         <div class="al-section-label">Pose Photo Booth (Zero PII)</div>
         <div class="al-pill-row">
@@ -303,6 +340,12 @@
       <div class="al-drawer-foot">
         <button id="btnEnterClanIsland" type="button" class="al-pill-btn al-btn-active">🏝️ Clan Island</button>
           <button id="btnFocusClanWonder" type="button" class="al-opt-btn">🎯 Focus Wonder</button>
+      <div id="alWonderProgressWrap" class="al-wonder-progress-wrap">
+        <div id="alWonderProgressBar" tabindex="0" class="al-wonder-progress-track" role="progressbar" aria-label="Collective Clan Wonder Progress" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0">
+          <div id="alWonderProgressFill" class="al-wonder-progress-fill"></div>
+        </div>
+        <span id="alWonderProgressLabel" class="al-wonder-progress-label">🏛️ Observatory • Stage 0/3 (0/150 Thread)</span>
+      </div>
       </div>
     </aside>
 
@@ -347,6 +390,21 @@
           <button id="btnToggleReducedMotion" type="button" class="al-opt-btn" aria-pressed="false">✨ Motion: Full</button>
         </div>
       </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">Sky &amp; Lighting Mood (4 Presets)</div>
+        <div class="al-pill-row">
+          <button id="btnSkyDawn" type="button" class="al-opt-btn" aria-pressed="false">🌅 Dawn</button>
+          <button id="btnSkyNoon" type="button" class="al-opt-btn" aria-pressed="true">☀️ Noon</button>
+          <button id="btnSkyGolden" type="button" class="al-opt-btn" aria-pressed="false">🌇 Golden</button>
+          <button id="btnSkyStarlight" type="button" class="al-opt-btn" aria-pressed="false">🌌 Starlight</button>
+        </div>
+      </div>
+      <div class="al-wardrobe-section">
+        <div class="al-section-label">HUD-Free Postcard Snapshot ($0 COGS)</div>
+        <div class="al-pill-row">
+          <button id="btnCapturePostcard" type="button" class="al-pill-btn al-btn-gold">🖼️ Save Postcard PNG</button>
+        </div>
+      </div>
       <div id="alCameraStatusReadout" class="al-status-banner" role="status">🎥 3rd-Person Follow • Swipe to Orbit • Pinch/Scroll to Zoom</div>
     </div>
 
@@ -355,15 +413,20 @@
 
   <script src="js/version.js"></script>
   <script src="js/state.js"></script>
+  <script src="js/textures.js"></script>
   <script src="js/avatar.js"></script>
   <script src="js/camera.js"></script>
   <script src="js/controls.js"></script>
   <script src="js/missions.js"></script>
+  <script src="js/cozy.js"></script>
   <script src="js/builder.js"></script>
   <script src="js/multiplayer.js"></script>
   <script src="js/social.js"></script>
   <script src="js/arena.js"></script>
   <script src="js/clans.js"></script>
+  <script src="js/atmosphere.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/wildlife.js"></script>
   <script src="js/scene.js"></script>
   <script src="js/app.js"></script>
 </body>

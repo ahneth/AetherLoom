@@ -1,0 +1,23 @@
+{
+  "name": "AetherLoom \u2014 3D Third-Person Sky-Island Sandbox",
+  "short_name": "AetherLoom",
+  "description": "Sunlit Solarpunk 3D third-person sky-island sandbox and co-op clan world. Zero PII, zero pay-to-win.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0c4a6e",
+  "theme_color": "#0c4a6e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
