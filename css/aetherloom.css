@@ -1,4 +1,4 @@
-/* AetherLoom v1.0.2 — Build 20261208_1140 | Last Modified: 2026-12-08 11:40 HKT | File: css/aetherloom.css | Author: Elena Park (16) & Aria Vance-Sato (14) | Solarpunk Kinetic-Origami Glassmorphic HUD & WCAG 2.1 AA Contrast */
+/* AetherLoom v1.2.2 — Build 20261212_1140 | Last Modified: 2026-12-12 00:05 HKT | File: css/aetherloom.css | Author: Elena Park (16) & Aria Vance-Sato (14) | Solarpunk Kinetic-Origami Glassmorphic HUD & WCAG 2.1 AA Contrast */
 :root {
   --al-sky-top: #0c4a6e;
   --al-sky-mid: #38bdf8;
@@ -45,18 +45,37 @@ html, body {
   touch-action: none;
 }
 
-.al-hud-top {
+.al-hud-top-stack {
   position: fixed;
-  top: 12px;
-  left: 12px;
-  right: 12px;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.al-hud-top {
+  position: static;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  z-index: 20;
   pointer-events: none;
+}
+
+.al-brand-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.45);
 }
 
 .al-hud-top > * {
@@ -164,9 +183,7 @@ html, body {
 }
 
 .al-telemetry-strip {
-  position: fixed;
-  top: 62px;
-  left: 12px;
+  position: static;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -324,9 +341,14 @@ html, body {
 
 .al-toast {
   position: fixed;
-  bottom: 22px;
+  top: 108px;
+  bottom: auto;
   left: 50%;
-  transform: translateX(-50%) translateY(16px);
+  transform: translateX(-50%) translateY(-8px);
+  max-width: calc(100vw - 24px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 8px 14px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.94);
@@ -366,4 +388,296 @@ html, body {
 }
 .al-gesture-hint-pill[hidden] {
   display: none;
+}
+
+/* AL-103-03: Accessible Clan World Wonder Progress Bar */
+.al-wonder-progress-wrap {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.al-wonder-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+.al-wonder-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #facc15);
+  transition: width 0.25s ease;
+}
+.al-wonder-progress-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+/* AL-104-02: High-Contrast Compass Badge, Wonder Progress Bar & WCAG 2.1 Keyboard Focus Rings */
+#alCompassBadge {
+  background: rgba(15, 23, 42, 0.90);
+  color: #f8fafc;
+  border: 1.5px solid rgba(56, 189, 248, 0.78);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+button:focus-visible,
+#alCompassBadge:focus-visible,
+#alWonderProgressBar:focus-visible {
+  outline: 2.5px solid #facc15;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.85);
+}
+#alWonderProgressBar {
+  background: rgba(15, 23, 42, 0.86);
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+}
+.al-wonder-progress-label {
+  color: #f8fafc;
+  letter-spacing: 0.01em;
+}
+
+/* AL-104-03: Zero-Audio CSS Micro-Animation for Tactile Waypoint/HUD Feedback */
+@keyframes alTactilePulse {
+  0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); }
+  70% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+}
+.al-tactile-pulse {
+  animation: alTactilePulse 550ms ease-out 1;
+}
+
+/* AL-104-02: Narrow Mobile Viewport (360px-430px) HUD Responsiveness */
+@media (max-width: 430px) {
+  .al-topbar {
+    gap: 6px;
+    padding: 8px 10px;
+    flex-wrap: wrap;
+  }
+  #alCompassBadge {
+    font-size: 0.72rem;
+    padding: 4px 8px;
+  }
+  .al-wonder-progress-wrap {
+    gap: 4px;
+  }
+  .al-wonder-progress-label {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .al-tactile-pulse {
+    animation: none;
+  }
+  .al-wonder-progress-fill {
+    transition: none;
+  }
+}
+
+/* AL-111-02: 1-Tap Navigation Micro-Clarity, Thumbstick Deadzone Feedback & >=44px Mobile Tap Targets */
+#btnActionInteract,
+#btnResetCamera {
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+#btnActionInteract:active,
+#btnResetCamera:active {
+  transform: scale(0.96);
+}
+#alStickMove {
+  box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.42), 0 6px 18px rgba(15, 23, 42, 0.35);
+}
+#alStickMoveKnob {
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.72), 0 4px 12px rgba(15, 23, 42, 0.45);
+}
+@media (max-width: 430px) {
+  .al-mini-btn,
+  .al-action-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 0.76rem;
+  }
+  .al-action-cluster {
+    gap: 6px;
+  }
+}
+
+/* AL-112-01: P1-20261210-02 Mobile (390x844) Zero-Overlap HUD Architecture */
+@media (max-width: 768px) {
+  .al-hud-top-stack {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+  .al-hud-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .al-brand-pill {
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 5px 10px;
+  }
+  .al-hud-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+    max-width: 100%;
+  }
+  .al-hud-nav::-webkit-scrollbar,
+  .al-telemetry-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .al-hud-nav .al-pill-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.78rem;
+  }
+  .al-telemetry-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    pointer-events: auto;
+    gap: 6px;
+    max-width: 100%;
+  }
+  .al-telemetry-strip .al-stat-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .al-toast {
+    top: 148px;
+    bottom: auto;
+    font-size: 0.76rem;
+    padding: 7px 12px;
+  }
+  .al-gesture-hint-pill {
+    bottom: 244px;
+    max-width: calc(100vw - 24px);
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  .al-explore-controls {
+    left: 8px;
+    right: 8px;
+    bottom: 10px;
+    gap: 8px;
+    align-items: flex-end;
+  }
+  .al-stick-cluster {
+    align-items: flex-start;
+    gap: 6px;
+    flex: 0 0 auto;
+    max-width: 48%;
+  }
+  .al-joystick-pad {
+    width: 82px;
+    height: 82px;
+  }
+  .al-joystick-knob {
+    width: 34px;
+    height: 34px;
+  }
+  .al-dpad-quick {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(72px, 1fr));
+    gap: 5px;
+  }
+  .al-dpad-quick .al-mini-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 6px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+  .al-action-cluster {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(84px, 1fr));
+    gap: 5px;
+    max-width: 50%;
+  }
+  .al-action-cluster .al-action-btn,
+  .al-action-cluster .al-mini-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 6px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+  .al-wardrobe-drawer,
+  .al-camera-modal {
+    top: 148px;
+  }
+}
+
+/* AL-120-05 (P3-20261211-01): WCAG 2.5.5 >=44px Touch-Target Parity for #btnDismissGestureHint */
+#btnDismissGestureHint {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 768px) {
+  #btnDismissGestureHint {
+    min-height: 44px;
+    padding: 10px 14px;
+    bottom: 248px;
+  }
+}
+
+/* AL-121-01..04: Sprint 096 Postcard HUD-Free Mode & >=44px Mobile Creative Controls */
+body.al-postcard-clean .al-hud-top-stack,
+body.al-postcard-clean .al-explore-controls,
+body.al-postcard-clean .al-gesture-hint-pill,
+body.al-postcard-clean .al-wardrobe-drawer,
+body.al-postcard-clean .al-camera-modal,
+body.al-postcard-clean .al-toast {
+  display: none !important;
+}
+#btnUndoPiece,
+#btnRedoPiece,
+#btnToggleSnapGrid,
+#btnRotatePiece90,
+#btnCapturePostcard {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (max-width: 768px) {
+  .al-wardrobe-drawer .al-opt-btn,
+  .al-wardrobe-drawer .al-mini-btn,
+  .al-wardrobe-drawer .al-pill-btn,
+  .al-camera-modal .al-opt-btn,
+  .al-camera-modal .al-mini-btn,
+  .al-camera-modal .al-pill-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* AL-122-02: Guaranteed >=44x44px touch target for 1-Tap Sound On/Off HUD toggle */
+#btnToggleSound,
+.al-sound-btn {
+  min-width: 44px;
+  min-height: 44px;
 }
