@@ -1,4 +1,4 @@
-/* AetherLoom v1.2.1 — Build 20261212_0005 | Last Modified: 2026-12-12 00:05 HKT | File: js/avatar.js | Author: Aria Vance-Sato (14) & Kai Lindqvist (17) | AL-110-01: 11-Part Articulated Multi-Mesh 3D Avatar Rig & 360-Degree Turntable Studio */
+/* AetherLoom v1.5.1 — Build 20261229_2345 | Last Modified: 2026-12-29 23:45 HKT | File: js/avatar.js | Author: Aria Vance-Sato (14) & Kai Lindqvist (17) | AL-110-01: 11-Part Articulated Multi-Mesh 3D Avatar Rig & 360-Degree Turntable Studio */
 (function (global) {
   'use strict';
 

@@ -1,4 +1,4 @@
-/* AetherLoom v1.2.1 — Build 20261212_0005 | Last Modified: 2026-12-12 00:05 HKT | File: js/multiplayer.js | Author: Priya Nair (18) & Kai Lindqvist (17) | AL-1201: WebSocket Sky-Plaza Sync & Honest Zero-Bot Solo Fallback */
+/* AetherLoom v1.5.1 — Build 20261229_2345 | Last Modified: 2026-12-29 23:45 HKT | File: js/multiplayer.js | Author: Priya Nair (18) & Kai Lindqvist (17) | AL-1201: WebSocket Sky-Plaza Sync & Honest Zero-Bot Solo Fallback */
 (function (global) {
   'use strict';
 

@@ -1,4 +1,4 @@
-/* AetherLoom v1.2.2 — Build 20261212_1140 | Last Modified: 2026-12-12 11:40 HKT | File: js/wildlife.js | Author: Aria Vance-Sato (14), Elena Park (16), Kai Lindqvist (17) & Priya Nair (18) | AL-122-01 Living Sky-Wildlife (Day Butterflies, Starlight Fireflies, Pettable Sky-Birds) & AL-122-03 Thermal Wind Updrafts */
+/* AetherLoom v1.5.1 — Build 20261229_2345 | Last Modified: 2026-12-29 23:45 HKT | File: js/wildlife.js | Author: Aria Vance-Sato (14), Elena Park (16), Kai Lindqvist (17) & Priya Nair (18) | AL-122-01 Living Sky-Wildlife (Day Butterflies, Starlight Fireflies, Pettable Sky-Birds) & AL-122-03 Thermal Wind Updrafts */
 (function (global) {
   'use strict';
 

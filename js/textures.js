@@ -1,4 +1,4 @@
-/* AetherLoom v1.2.1 — Build 20261212_0005 | Last Modified: 2026-12-12 00:05 HKT | File: js/textures.js | Author: Aria Vance-Sato (14), Kai Lindqvist (17) & Victor Lin (03) | AL-110-02: Deterministic Multi-Layer Procedural Texture & PBR Surface System (Albedo + Normal/Bump + Roughness/Specular + AO, $0.000000 COGS) */
+/* AetherLoom v1.5.1 — Build 20261229_2345 | Last Modified: 2026-12-29 23:45 HKT | File: js/textures.js | Author: Aria Vance-Sato (14), Kai Lindqvist (17) & Victor Lin (03) | AL-110-02: Deterministic Multi-Layer Procedural Texture & PBR Surface System (Albedo + Normal/Bump + Roughness/Specular + AO, $0.000000 COGS) */
 (function (global) {
   'use strict';
 

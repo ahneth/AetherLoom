@@ -1,4 +1,4 @@
-/* AetherLoom v1.2.1 — Build 20261212_0005 | Last Modified: 2026-12-12 00:05 HKT | File: js/builder.js | Author: Kai Lindqvist (17) & Priya Nair (18) | AL-1102 + AL-120-01 Interactive Placed Props & AL-120-03 Shareable URL/JSON Blueprints */
+/* AetherLoom v1.5.1 — Build 20261229_2345 | Last Modified: 2026-12-29 23:45 HKT | File: js/builder.js | Author: Kai Lindqvist (17) & Priya Nair (18) | AL-130-02: 2-Tap Starter Island Blueprints (Windmill Terrace & Shrine Sanctuary) loaded via local JSON Blueprint Engine ($0.000000 COGS) */
 (function (global) {
   'use strict';
 
@@ -38,6 +38,16 @@
   let chimeStepIndex = 0;
   let teleportTierIndex = 0;
   let lastShareCode = '';
+  let lanternGlowEnabled = true;
+  const WORLD_SLOT_PREFIX = 'aetherloom_world_slot_';
+  const ACTIVE_WORLD_SLOT_KEY = 'aetherloom_active_world_slot';
+  let activeWorldSlot = 1;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const savedSlot = Number(localStorage.getItem(ACTIVE_WORLD_SLOT_KEY) || 1);
+      if (savedSlot >= 1 && savedSlot <= 3) activeWorldSlot = savedSlot;
+    }
+  } catch (_e) {}
 
   function clonePieces(arr) {
     return arr.map((pc) => ({ ...pc }));
@@ -208,6 +218,51 @@
     return { ok: false, reason: 'UNSUPPORTED_ACTION' };
   }
 
+  // AL-123-03: Raycast Click-to-Place at exact snapped 3D surface coordinates
+  function placePieceAt(wx, wy, wz) {
+    if (placedPieces.length >= MAX_PIECES) {
+      return { ok: false, reason: 'MAX_PIECES_REACHED', totalPieces: placedPieces.length };
+    }
+    pushUndoSnapshot();
+    const meta = PIECE_CATALOG[selectedPieceKey] || PIECE_CATALOG.platform;
+    const piece = {
+      id: `PIECE_${Date.now()}_${placedPieces.length + 1}`,
+      type: selectedPieceKey,
+      name: meta.name,
+      x: snapCoord(Number(wx || 0)),
+      y: Math.max(0, Number(Number(wy || 0).toFixed(2))),
+      z: snapCoord(Number(wz || 0)),
+      rotDeg: currentRotationDeg,
+      color: meta.color,
+    };
+    placedPieces.push(piece);
+    return {
+      ok: true,
+      piece,
+      totalPieces: placedPieces.length,
+      snapMode: getSnapMeta().key,
+      undoDepth: undoStack.length,
+      redoDepth: redoStack.length,
+    };
+  }
+
+  // AL-123-03: Raycast Right-Click-to-Remove specific 3D piece by ID
+  function removePieceById(pieceId) {
+    const idx = placedPieces.findIndex((p) => p.id === pieceId);
+    if (idx === -1) {
+      return { ok: false, reason: 'PIECE_NOT_FOUND', totalPieces: placedPieces.length };
+    }
+    pushUndoSnapshot();
+    const removed = placedPieces.splice(idx, 1)[0];
+    return {
+      ok: true,
+      removed,
+      totalPieces: placedPieces.length,
+      undoDepth: undoStack.length,
+      redoDepth: redoStack.length,
+    };
+  }
+
   function deleteLastPiece() {
     if (undoStack.length > 0) return undoLastAction();
     if (placedPieces.length === 0) return { ok: false, reason: 'EMPTY_BLUEPRINT', totalPieces: 0 };
@@ -219,6 +274,7 @@
   function clearBlueprint() {
     if (placedPieces.length > 0) pushUndoSnapshot();
     placedPieces = [];
+    activeIslandPresetKey = null;
     return { ok: true, totalPieces: 0, undoDepth: undoStack.length, redoDepth: redoStack.length };
   }
 
@@ -346,6 +402,324 @@
     return { ok: true, totalPieces: placedPieces.length, zeroPii: true };
   }
 
+
+  // AL-124-03: 3 Cozy Starter Blueprints (Deterministic, Proximate to Camera, 1-Tap Undoable)
+  const STARTER_BLUEPRINTS = Object.freeze({
+    archway: Object.freeze({
+      key: 'archway',
+      label: '⛩️ Archway',
+      pieces: Object.freeze([
+        Object.freeze({ type: 'platform', dx: 0, dy: 0, dz: 0, rot: 0 }),
+        Object.freeze({ type: 'arch', dx: 0, dy: 0, dz: 0, rot: 0 }),
+        Object.freeze({ type: 'lantern', dx: -2.0, dy: 0, dz: 0.4, rot: 0, lit: true }),
+        Object.freeze({ type: 'lantern', dx: 2.0, dy: 0, dz: 0.4, rot: 0, lit: true }),
+        Object.freeze({ type: 'wind_chime', dx: 0, dy: 0, dz: -1.4, rot: 0 }),
+      ]),
+    }),
+    lantern_shrine: Object.freeze({
+      key: 'lantern_shrine',
+      label: '🏮 Lantern Shrine',
+      pieces: Object.freeze([
+        Object.freeze({ type: 'platform', dx: 0, dy: 0, dz: 0, rot: 0 }),
+        Object.freeze({ type: 'solar_beacon', dx: 0, dy: 0, dz: 0, rot: 0, lit: true }),
+        Object.freeze({ type: 'lantern', dx: -1.8, dy: 0, dz: -1.2, rot: 0, lit: true }),
+        Object.freeze({ type: 'lantern', dx: 1.8, dy: 0, dz: -1.2, rot: 0, lit: true }),
+        Object.freeze({ type: 'lantern', dx: 0, dy: 0, dz: -2.2, rot: 0, lit: true }),
+        Object.freeze({ type: 'solar_bench', dx: 0, dy: 0, dz: 2.0, rot: 180 }),
+      ]),
+    }),
+    garden_gazebo: Object.freeze({
+      key: 'garden_gazebo',
+      label: '🌿 Garden Gazebo',
+      pieces: Object.freeze([
+        Object.freeze({ type: 'platform', dx: -1.1, dy: 0, dz: 0, rot: 0 }),
+        Object.freeze({ type: 'platform', dx: 1.1, dy: 0, dz: 0, rot: 0 }),
+        Object.freeze({ type: 'arch', dx: 0, dy: 0, dz: -1.4, rot: 0 }),
+        Object.freeze({ type: 'arch', dx: 0, dy: 0, dz: 1.4, rot: 0 }),
+        Object.freeze({ type: 'solar_bench', dx: 0, dy: 0, dz: 0, rot: 0 }),
+        Object.freeze({ type: 'lantern', dx: -2.2, dy: 0, dz: 1.4, rot: 0, lit: true }),
+        Object.freeze({ type: 'lantern', dx: 2.2, dy: 0, dz: 1.4, rot: 0, lit: true }),
+      ]),
+    }),
+  });
+
+  function spawnStarterBlueprint(blueprintKey, player, camera) {
+    const bp = STARTER_BLUEPRINTS[blueprintKey];
+    if (!bp) return { ok: false, reason: 'UNKNOWN_BLUEPRINT' };
+    const needed = bp.pieces.length;
+    if (placedPieces.length + needed > MAX_PIECES) {
+      return { ok: false, reason: 'MAX_PIECES_REACHED', needed, remaining: MAX_PIECES - placedPieces.length };
+    }
+    pushUndoSnapshot();
+    const px = Number(player && player.x || 0);
+    const py = Math.max(0, Number(player && player.y || 1.6) - 1.6);
+    const pz = Number(player && player.z || 10);
+    const yaw = Number(camera && typeof camera.yaw === 'number' ? camera.yaw : (player && player.facingYaw) || 0);
+    const fwdX = -Math.sin(yaw);
+    const fwdZ = -Math.cos(yaw);
+    const rightX = Math.cos(yaw);
+    const rightZ = -Math.sin(yaw);
+    const baseDist = 5.5;
+    const cx = px + fwdX * baseDist;
+    const cz = pz + fwdZ * baseDist;
+    const baseRotDeg = Math.round(((yaw * 180) / Math.PI) / 45) * 45;
+    const spawned = [];
+    for (let i = 0; i < bp.pieces.length; i += 1) {
+      const def = bp.pieces[i];
+      const wx = snapCoord(cx + rightX * def.dx + fwdX * def.dz);
+      const wz = snapCoord(cz + rightZ * def.dx + fwdZ * def.dz);
+      const wy = Number((py + (def.dy || 0)).toFixed(2));
+      const piece = {
+        id: `bp_${bp.key}_${Date.now()}_${i}`,
+        type: def.type,
+        x: wx,
+        y: wy,
+        z: wz,
+        rotationDeg: (baseRotDeg + (def.rot || 0) + 360) % 360,
+        lit: Boolean(def.lit),
+        chimeIndex: 0,
+        blueprintKey: bp.key,
+      };
+      placedPieces.push(piece);
+      spawned.push(piece);
+    }
+    saveBlueprintToStorage();
+    return {
+      ok: true,
+      blueprintKey: bp.key,
+      label: bp.label,
+      addedCount: spawned.length,
+      totalPieces: placedPieces.length,
+      undoDepth: undoStack.length,
+    };
+  }
+
+
+  // AL-130-02: 2-Tap Zero-COGS Solarpunk Starter Island Blueprints (Loaded via Local JSON Blueprint Engine)
+  let activeIslandPresetKey = null;
+
+  const STARTER_ISLAND_BLUEPRINTS = Object.freeze({
+    windmill_terrace: Object.freeze({
+      key: 'windmill_terrace',
+      label: '🌬️ Windmill Terrace',
+      json: Object.freeze({
+        schema: 'aetherloom_blueprint_v2',
+        presetKey: 'windmill_terrace',
+        zeroPii: true,
+        pieces: Object.freeze([
+          Object.freeze({ type: 'platform', x: 0, y: 0, z: 2, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'platform', x: -3, y: 0, z: 2, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'platform', x: 3, y: 0, z: 2, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'platform', x: 0, y: 1, z: -1, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'arch', x: 0, y: 0, z: 4, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'arch', x: 0, y: 1, z: -1, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'solar_beacon', x: 0, y: 2, z: -1, rotDeg: 0, lit: true }),
+          Object.freeze({ type: 'lantern', x: -3, y: 0, z: 4, rotDeg: 0, lit: true }),
+          Object.freeze({ type: 'lantern', x: 3, y: 0, z: 4, rotDeg: 0, lit: true }),
+          Object.freeze({ type: 'lantern', x: -3, y: 0, z: 0, rotDeg: 0, lit: true }),
+          Object.freeze({ type: 'lantern', x: 3, y: 0, z: 0, rotDeg: 0, lit: true }),
+          Object.freeze({ type: 'solar_bench', x: -2, y: 0, z: 2, rotDeg: 90, lit: false }),
+          Object.freeze({ type: 'wind_chime', x: 2, y: 0, z: 2, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'bounce_pad', x: 0, y: 0, z: 6, rotDeg: 0, lit: false }),
+        ]),
+      }),
+    }),
+    shrine_sanctuary: Object.freeze({
+      key: 'shrine_sanctuary',
+      label: '⛩️ Shrine Sanctuary',
+      json: Object.freeze({
+        schema: 'aetherloom_blueprint_v2',
+        presetKey: 'shrine_sanctuary',
+        zeroPii: true,
+        pieces: Object.freeze([
+          Object.freeze({ type: 'platform', x: 0, y: 0, z: 2, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'platform', x: -2, y: 0, z: 2, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'platform', x: 2, y: 0, z: 2, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'platform', x: 0, y: 0, z: -1, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'arch', x: 0, y: 0, z: 5, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'arch', x: 0, y: 0, z: 2, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'arch', x: 0, y: 0, z: -1, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'solar_beacon', x: 0, y: 1, z: -1, rotDeg: 0, lit: true }),
+          Object.freeze({ type: 'lantern', x: -3, y: 0, z: 5, rotDeg: 0, lit: true }),
+          Object.freeze({ type: 'lantern', x: 3, y: 0, z: 5, rotDeg: 0, lit: true }),
+          Object.freeze({ type: 'lantern', x: -3, y: 0, z: -1, rotDeg: 0, lit: true }),
+          Object.freeze({ type: 'lantern', x: 3, y: 0, z: -1, rotDeg: 0, lit: true }),
+          Object.freeze({ type: 'wind_chime', x: -2, y: 0, z: 3, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'solar_bench', x: 2, y: 0, z: 3, rotDeg: 270, lit: false }),
+          Object.freeze({ type: 'platform', x: -2, y: 0, z: -1, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'platform', x: 2, y: 0, z: -1, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'platform', x: 0, y: 0, z: 5, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'lantern', x: -1, y: 0, z: 6, rotDeg: 0, lit: true }),
+          Object.freeze({ type: 'lantern', x: 1, y: 0, z: 6, rotDeg: 0, lit: true }),
+          Object.freeze({ type: 'wind_chime', x: 2, y: 0, z: -2, rotDeg: 0, lit: false }),
+          Object.freeze({ type: 'solar_bench', x: -2, y: 0, z: -2, rotDeg: 90, lit: false }),
+          Object.freeze({ type: 'bounce_pad', x: 0, y: 0, z: 7, rotDeg: 0, lit: false }),
+        ]),
+      }),
+    }),
+  });
+
+  function loadStarterIslandBlueprint(presetKey) {
+    const preset = STARTER_ISLAND_BLUEPRINTS[presetKey];
+    if (!preset) return { ok: false, reason: 'UNKNOWN_ISLAND_PRESET' };
+    const imported = importBlueprintJson(JSON.stringify(preset.json));
+    if (!imported || !imported.ok) return imported || { ok: false, reason: 'IMPORT_FAILED' };
+    activeIslandPresetKey = preset.key;
+    saveBlueprintToStorage();
+    return {
+      ok: true,
+      presetKey: preset.key,
+      label: preset.label,
+      totalPieces: imported.totalPieces,
+      undoDepth: imported.undoDepth,
+      viaJsonEngine: true,
+      zeroPii: true,
+      serverCostUsd: '0.000000',
+    };
+  }
+
+  // AL-126-01: Interactive 1-Tap Lantern Glow Toggle (shared pool & mood-synced halos)
+  function isLanternGlowEnabled() {
+    return Boolean(lanternGlowEnabled);
+  }
+
+  function toggleLanternGlow(forceState) {
+    lanternGlowEnabled = typeof forceState === 'boolean' ? forceState : !lanternGlowEnabled;
+    for (let i = 0; i < placedPieces.length; i += 1) {
+      const pc = placedPieces[i];
+      if (pc.type === 'lantern' || pc.type === 'solar_beacon') {
+        pc.lit = lanternGlowEnabled;
+      }
+    }
+    return {
+      ok: true,
+      lanternGlowEnabled,
+      litBeaconsCount: placedPieces.filter((pc) => (pc.type === 'solar_beacon' || pc.type === 'lantern') && pc.lit).length,
+      label: lanternGlowEnabled
+        ? '🏮 Lantern Glow On — Warm halos brightened for Golden & Starlight skies'
+        : '🌙 Lantern Glow Dimmed — Cozy low-light mode active',
+    };
+  }
+
+  // AL-126-03: 3-Slot Local World Save Switcher (localStorage, $0.000000 COGS, Zero-PII)
+  function normalizeSlotNum(slotNum) {
+    const n = Math.round(Number(slotNum || 1));
+    return n >= 1 && n <= 3 ? n : 1;
+  }
+
+  function getActiveWorldSlot() {
+    return activeWorldSlot;
+  }
+
+  function getWorldSlotsSummary() {
+    const summary = [];
+    for (let s = 1; s <= 3; s += 1) {
+      let pieceCount = 0;
+      let savedAt = null;
+      if (s === activeWorldSlot) {
+        pieceCount = placedPieces.length;
+      }
+      try {
+        if (typeof localStorage !== 'undefined') {
+          const raw = localStorage.getItem(WORLD_SLOT_PREFIX + s);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.pieces)) {
+              if (s !== activeWorldSlot || pieceCount === 0) {
+                pieceCount = parsed.pieces.length;
+              }
+              savedAt = parsed.savedAt || null;
+            }
+          }
+        }
+      } catch (_e) {}
+      summary.push({
+        slot: s,
+        pieceCount,
+        savedAt,
+        active: s === activeWorldSlot,
+      });
+    }
+    return summary;
+  }
+
+  function saveWorldSlot(slotNum) {
+    const slot = normalizeSlotNum(slotNum || activeWorldSlot);
+    activeWorldSlot = slot;
+    const payload = JSON.stringify({
+      schema: 'aetherloom_world_slot_v1',
+      slot,
+      savedAt: new Date().toISOString(),
+      lanternGlowEnabled,
+      zeroPii: true,
+      pieces: placedPieces,
+    });
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(WORLD_SLOT_PREFIX + slot, payload);
+        localStorage.setItem(ACTIVE_WORLD_SLOT_KEY, String(slot));
+      }
+    } catch (_e) {}
+    return {
+      ok: true,
+      slot,
+      pieceCount: placedPieces.length,
+      bytes: payload.length,
+      serverCostUsd: '0.000000',
+      zeroPii: true,
+    };
+  }
+
+  function loadWorldSlot(slotNum) {
+    const targetSlot = normalizeSlotNum(slotNum);
+    // Auto-save current slot before switching so player builds are never lost
+    if (targetSlot !== activeWorldSlot) {
+      saveWorldSlot(activeWorldSlot);
+    }
+    activeWorldSlot = targetSlot;
+    let loadedFromStorage = false;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(ACTIVE_WORLD_SLOT_KEY, String(targetSlot));
+        const raw = localStorage.getItem(WORLD_SLOT_PREFIX + targetSlot);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.pieces)) {
+            placedPieces = parsed.pieces.slice(0, MAX_PIECES).map((pc, idx) => ({
+              id: String(pc.id || ('slot' + targetSlot + '_' + idx)),
+              type: PIECE_CATALOG[pc.type] ? pc.type : 'platform',
+              x: Number(pc.x || 0),
+              y: Number(pc.y || 0),
+              z: Number(pc.z || 0),
+              rotDeg: Number(pc.rotDeg || 0),
+              lit: typeof pc.lit === 'boolean' ? pc.lit : (pc.type === 'lantern' || pc.type === 'solar_beacon'),
+            }));
+            if (typeof parsed.lanternGlowEnabled === 'boolean') {
+              lanternGlowEnabled = parsed.lanternGlowEnabled;
+            }
+            undoStack = [];
+            redoStack = [];
+            loadedFromStorage = true;
+          }
+        }
+      }
+    } catch (_e) {}
+    if (!loadedFromStorage) {
+      placedPieces = [];
+      undoStack = [];
+      redoStack = [];
+    }
+    return {
+      ok: true,
+      slot: targetSlot,
+      pieceCount: placedPieces.length,
+      loadedFromStorage,
+      lanternGlowEnabled,
+      serverCostUsd: '0.000000',
+      zeroPii: true,
+    };
+  }
+
   function getBuilderState() {
     const litBeaconsCount = placedPieces.filter((pc) => (pc.type === 'solar_beacon' || pc.type === 'lantern') && pc.lit).length;
     return {
@@ -354,6 +728,9 @@
       totalPieces: placedPieces.length,
       maxPieces: MAX_PIECES,
       litBeaconsCount,
+      lanternGlowEnabled,
+      activeWorldSlot,
+      worldSlots: getWorldSlotsSummary(),
       lastShareCode,
       snapMode: getSnapMeta().key,
       snapLabel: getSnapMeta().label,
@@ -368,12 +745,20 @@
   global.AetherBuilder = Object.freeze({
     BLUEPRINT_STORAGE_KEY,
     PIECE_CATALOG,
+    STARTER_BLUEPRINTS,
+    STARTER_ISLAND_BLUEPRINTS,
+    spawnStarterBlueprint,
+    loadStarterIslandBlueprint,
     selectPieceType,
     rotateSelection,
     placePieceNearPlayer,
+    placePieceAt,
+    removePieceById,
     interactWithNearestProp,
     setSnapGridMode,
     cycleSnapGrid,
+    getDepth: () => undoStack.length,
+    getMaxCapacity: () => MAX_HISTORY,
     undoLastAction,
     redoLastAction,
     deleteLastPiece,
@@ -385,6 +770,12 @@
     hydrateBlueprintFromHash,
     saveBlueprintToStorage,
     loadBlueprintFromStorage,
+    isLanternGlowEnabled,
+    toggleLanternGlow,
+    getActiveWorldSlot,
+    getWorldSlotsSummary,
+    saveWorldSlot,
+    loadWorldSlot,
     getBuilderState,
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,4 +1,4 @@
-/* AetherLoom v1.2.1 — Build 20261212_0005 | Last Modified: 2026-12-12 00:05 HKT | File: js/social.js | Author: Aria Vance-Sato (14), Elena Park (16) & Kai Lindqvist (17) | AL-120-02: 6-Emote Non-Verbal Wheel, Co-Op Proximity Light-Sharing Aura & Zero-PII Pose Photo Booth */
+/* AetherLoom v1.5.1 — Build 20261229_2345 | Last Modified: 2026-12-29 23:45 HKT | File: js/social.js | Author: Aria Vance-Sato (14), Elena Park (16) & Kai Lindqvist (17) | AL-120-02: 6-Emote Non-Verbal Wheel, Co-Op Proximity Light-Sharing Aura & Zero-PII Pose Photo Booth */
 (function (global) {
   'use strict';
 

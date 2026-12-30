@@ -1,4 +1,4 @@
-/* AetherLoom v1.2.1 — Build 20261212_0005 | Last Modified: 2026-12-12 00:05 HKT | File: js/controls.js | Author: Kai Lindqvist (17) & Elena Park (16) | AL-110-03: Overhauled 3rd-Person Navigation Pipeline (Deadzone Thumbstick + WASD/Sprint + 1-Tap Interact & Reset-Camera) */
+/* AetherLoom v1.5.1 — Build 20261229_2345 | Last Modified: 2026-12-29 23:45 HKT | File: js/controls.js | Author: Kai Lindqvist (17) & Elena Park (16) | AL-123-02 & AL-123-04: Zero-Dead-Input Keyboard Manager (window.blur flush, preventDefault scroll guard) & >=112x112px Touch-Safe Mobile Thumbstick */
 (function (global) {
   'use strict';
 
@@ -26,6 +26,14 @@
     inputState.sprint = pressedKeys.has('ShiftLeft') || pressedKeys.has('ShiftRight');
   }
 
+  function flushStuckKeys() {
+    pressedKeys.clear();
+    inputState.forward = 0;
+    inputState.strafe = 0;
+    inputState.sprint = false;
+    inputState.jumpRequested = false;
+  }
+
   function applyDeadzone(val) {
     const n = Number(val || 0);
     if (Math.abs(n) < STICK_DEADZONE) return 0;
@@ -37,20 +45,25 @@
     if (typeof window === 'undefined' || typeof document === 'undefined') {
       return { ok: true, mode: 'headless', deadzone: STICK_DEADZONE };
     }
+    const scrollBlockCodes = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+
     window.addEventListener('keydown', (e) => {
+      const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+      if (scrollBlockCodes.has(e.code) && typeof e.preventDefault === 'function') {
+        e.preventDefault();
+      }
       pressedKeys.add(e.code);
       recomputeKeyboardAxes();
       if (e.code === 'Space') {
         inputState.jumpRequested = true;
         if (typeof callbacks.onJump === 'function') callbacks.onJump();
-      } else if (e.code === 'KeyF' && typeof callbacks.onInteract === 'function') {
+      } else if ((e.code === 'KeyF' || e.code === 'KeyE') && typeof callbacks.onInteract === 'function') {
         callbacks.onInteract();
       } else if (e.code === 'KeyR' && typeof callbacks.onResetCamera === 'function') {
         callbacks.onResetCamera();
       } else if (e.code === 'KeyQ' && typeof callbacks.onOrbitStep === 'function') {
         callbacks.onOrbitStep(-1);
-      } else if (e.code === 'KeyE' && typeof callbacks.onOrbitStep === 'function') {
-        callbacks.onOrbitStep(1);
       } else if ((e.code === 'Equal' || e.code === 'NumpadAdd') && typeof callbacks.onZoomStep === 'function') {
         callbacks.onZoomStep(-1.5);
       } else if ((e.code === 'Minus' || e.code === 'NumpadSubtract') && typeof callbacks.onZoomStep === 'function') {
@@ -63,6 +76,12 @@
       recomputeKeyboardAxes();
     });
 
+    // AL-123-02: Flush stuck key-state buffers immediately on window blur / tab switch
+    window.addEventListener('blur', flushStuckKeys);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushStuckKeys();
+    });
+
     const stickPad = document.getElementById('alStickMove');
     const stickKnob = document.getElementById('alStickMoveKnob');
     if (stickPad && stickKnob) {
@@ -72,7 +91,7 @@
         const rect = stickPad.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
-        const maxR = Math.max(18, rect.width * 0.38);
+        const maxR = Math.max(24, rect.width * 0.36);
         let dx = clientX - cx;
         let dy = clientY - cy;
         const dist = Math.hypot(dx, dy);
@@ -94,6 +113,7 @@
       };
       stickPad.addEventListener('pointerdown', (e) => {
         if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.preventDefault === 'function') e.preventDefault();
         dragging = true;
         stickPointerId = e.pointerId;
         updateStick(e.clientX, e.clientY);
@@ -121,6 +141,7 @@
   global.AetherControls = Object.freeze({
     STICK_DEADZONE,
     applyDeadzone,
+    flushStuckKeys,
     bindInputListeners,
     getInputSnapshot,
     consumeJumpRequest,

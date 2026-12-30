@@ -1,4 +1,4 @@
-/* AetherLoom v1.2.1 — Build 20261212_0005 | Last Modified: 2026-12-12 00:05 HKT | File: js/state.js | Author: Priya Nair (18) & Kai Lindqvist (17) | LocalStorage Zero-PII Avatar, Traversal & 3rd-Person Camera State */
+/* AetherLoom v1.5.1 — Build 20261229_2345 | Last Modified: 2026-12-29 23:45 HKT | File: js/state.js | Author: Priya Nair (18) & Kai Lindqvist (17) | LocalStorage Zero-PII Avatar, Traversal & 3rd-Person Camera State */
 (function (global) {
   'use strict';
 
@@ -28,6 +28,10 @@
       },
       comfort: {
         reducedMotion: false,
+      },
+      accessibility: {
+        reducedMotion: false,
+        osReducedMotion: false,
       },
       camera: {
         yaw: 0,
@@ -62,6 +66,65 @@
   }
 
   let currentState = createDefaultState();
+  let reducedMotionMql = null;
+  let reducedMotionCallbacks = [];
+
+  function detectOsReducedMotion() {
+    try {
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        return Boolean(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      }
+    } catch (_e) {}
+    return false;
+  }
+
+  function applyOsReducedMotion(matches, notify = true) {
+    const val = Boolean(matches);
+    if (!currentState.accessibility) currentState.accessibility = { reducedMotion: false, osReducedMotion: false };
+    currentState.accessibility.osReducedMotion = val;
+    currentState.accessibility.reducedMotion = val || Boolean(currentState.comfort && currentState.comfort.reducedMotion);
+    if (notify) {
+      for (let i = 0; i < reducedMotionCallbacks.length; i += 1) {
+        try { reducedMotionCallbacks[i](currentState.accessibility.reducedMotion); } catch (_e) {}
+      }
+    }
+    return currentState.accessibility.reducedMotion;
+  }
+
+  function initReducedMotionListener(onChangeCb) {
+    if (typeof onChangeCb === 'function' && !reducedMotionCallbacks.includes(onChangeCb)) {
+      reducedMotionCallbacks.push(onChangeCb);
+    }
+    try {
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        if (!reducedMotionMql) {
+          reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+          const handler = (ev) => applyOsReducedMotion(Boolean(ev && ev.matches), true);
+          if (typeof reducedMotionMql.addEventListener === 'function') {
+            reducedMotionMql.addEventListener('change', handler);
+          } else if (typeof reducedMotionMql.addListener === 'function') {
+            reducedMotionMql.addListener(handler);
+          }
+        }
+        applyOsReducedMotion(Boolean(reducedMotionMql.matches), false);
+      }
+    } catch (_e) {}
+    return Boolean(currentState.accessibility && currentState.accessibility.reducedMotion);
+  }
+
+  function isReducedMotion(st) {
+    const target = st || currentState;
+    const osNow = detectOsReducedMotion();
+    if (target && target.accessibility) {
+      target.accessibility.osReducedMotion = osNow;
+      target.accessibility.reducedMotion = Boolean(osNow || (target.comfort && target.comfort.reducedMotion));
+    }
+    return Boolean(
+      osNow ||
+        (target && target.accessibility && target.accessibility.reducedMotion) ||
+        (target && target.comfort && target.comfort.reducedMotion)
+    );
+  }
 
   function loadState() {
     try {
@@ -141,10 +204,13 @@
   }
 
   function toggleReducedMotion(forceVal = null) {
-    currentState.comfort.reducedMotion =
-      typeof forceVal === 'boolean' ? forceVal : !currentState.comfort.reducedMotion;
+    const next = typeof forceVal === 'boolean' ? forceVal : !Boolean(currentState.comfort.reducedMotion);
+    currentState.comfort.reducedMotion = next;
+    if (!currentState.accessibility) currentState.accessibility = { reducedMotion: next, osReducedMotion: detectOsReducedMotion() };
+    currentState.accessibility.userForcedReducedMotion = next;
+    currentState.accessibility.reducedMotion = next || Boolean(currentState.accessibility.osReducedMotion);
     persistState();
-    return { ok: true, reducedMotion: currentState.comfort.reducedMotion };
+    return { ok: true, reducedMotion: currentState.accessibility.reducedMotion, zeroPii: true };
   }
 
   function dismissGestureHint() {
@@ -238,6 +304,8 @@
     setAvatarField,
     toggleCape,
     toggleReducedMotion,
+    initReducedMotionListener,
+    isReducedMotion,
     dismissGestureHint,
     resetAvatar,
     resetState,
