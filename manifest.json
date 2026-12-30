@@ -1,5 +1,5 @@
 {
-  "name": "AetherLoom \u2014 3D Third-Person Sky-Island Sandbox",
+  "name": "AetherLoom v1.5.1 \u2014 3D Sky-Island Sandbox",
   "short_name": "AetherLoom",
   "description": "Sunlit Solarpunk 3D third-person sky-island sandbox and co-op clan world. Zero PII, zero pay-to-win.",
   "start_url": "./index.html",
@@ -19,5 +19,6 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "version": "1.5.1"
 }
