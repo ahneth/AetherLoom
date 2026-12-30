@@ -1,4 +1,4 @@
-/* AetherLoom v1.2.2 — Build 20261212_1140 | Last Modified: 2026-12-12 00:05 HKT | File: css/aetherloom.css | Author: Elena Park (16) & Aria Vance-Sato (14) | Solarpunk Kinetic-Origami Glassmorphic HUD & WCAG 2.1 AA Contrast */
+/* AetherLoom v1.5.1 — Build 20261229_2345 | Last Modified: 2026-12-29 23:45 HKT | File: css/aetherloom.css | Author: Aria Vance-Sato (14) & Elena Park (16) | Sprint 106: Photo Mode & Co-Op Emote Polish */
 :root {
   --al-sky-top: #0c4a6e;
   --al-sky-mid: #38bdf8;
@@ -676,8 +676,2075 @@ body.al-postcard-clean .al-toast {
 }
 
 /* AL-122-02: Guaranteed >=44x44px touch target for 1-Tap Sound On/Off HUD toggle */
-#btnToggleSound,
+#btnAudioMute,
 .al-sound-btn {
   min-width: 44px;
   min-height: 44px;
+}
+
+/* AL-123-01..04: True WebGL Canvas Sizing, Pointer-Events Pass-Through & Ergonomic >=112x112px Mobile Thumbstick */
+#alViewportCanvas,
+.al-viewport-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+
+.al-hud-top-stack,
+.al-explore-controls,
+.al-stick-cluster,
+.al-action-cluster,
+.al-telemetry-strip {
+  pointer-events: none;
+}
+
+.al-hud-top-stack button,
+.al-hud-top,
+.al-brand-pill,
+.al-hud-nav,
+.al-stat-pill,
+.al-explore-controls button,
+.al-joystick-pad,
+.al-dpad-quick {
+  pointer-events: auto;
+}
+
+#alStickMove,
+.al-joystick-pad {
+  width: 116px !important;
+  height: 116px !important;
+  min-width: 116px !important;
+  min-height: 116px !important;
+  touch-action: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (max-width: 768px) {
+  .al-explore-controls {
+    padding: 0 10px 10px 10px;
+    gap: 14px;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .al-stick-cluster {
+    gap: 10px;
+  }
+  .al-action-cluster {
+    gap: 8px;
+  }
+  #alStickMove,
+  .al-joystick-pad {
+    width: 116px !important;
+    height: 116px !important;
+  }
+}
+
+
+/* === AetherLoom v1.2.4 (Sprint 099): Cozy Sky Mood Pill, Postcard Icon & Clean Capture === */
+.al-sky-mood-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  backdrop-filter: blur(8px);
+  flex: 0 0 auto;
+}
+.al-icon-mood-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #f8fafc;
+  border-radius: 999px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.al-icon-mood-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+  transform: translateY(-1px);
+}
+.al-icon-mood-btn.al-mood-active,
+.al-icon-mood-btn[aria-pressed="true"] {
+  background: rgba(250, 204, 21, 0.28);
+  border-color: rgba(250, 204, 21, 0.85);
+}
+.al-postcard-btn {
+  min-width: 38px;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+body.al-postcard-clean .al-hud-top-stack,
+body.al-postcard-clean .al-explore-controls,
+body.al-postcard-clean .al-gesture-hint-pill,
+body.al-postcard-clean .al-toast,
+body.al-postcard-clean .al-wardrobe-drawer,
+body.al-postcard-clean .al-modal-backdrop {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+@media (max-width: 768px) {
+  .al-icon-mood-btn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
+  }
+  .al-postcard-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+
+/* === AetherLoom v1.2.5 (Sprint 100): AL-125-01 Zero-Swipe Mobile Quick-Atmo Row & AL-125-02 Weather Toggle === */
+.al-quick-atmo-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  pointer-events: auto;
+}
+.al-weather-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  border-radius: 999px;
+}
+.al-weather-btn.al-weather-active,
+.al-weather-btn[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: rgba(125, 211, 252, 0.9);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+}
+.al-postcard-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+.al-icon-mood-btn {
+  width: 34px;
+  height: 34px;
+}
+@media (max-width: 768px) {
+  .al-hud-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .al-quick-atmo-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+  }
+  .al-sky-mood-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 3px;
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+  .al-icon-mood-btn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
+    flex: 0 0 44px;
+  }
+  .al-weather-btn,
+  .al-postcard-btn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+  }
+  #btnAudioMute.al-sound-btn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #btnAudioMute .al-sound-label {
+    display: none;
+  }
+  .al-toast {
+    top: 196px;
+  }
+  .al-wardrobe-drawer,
+  .al-camera-modal {
+    top: 196px;
+  }
+}
+
+/* === v1.2.6 (Sprint 101): AL-126-01 Lantern Glow & AL-126-03 Compact 3-Slot World Switcher === */
+.al-world-slot-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.al-slot-btn,
+.al-slot-save-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.62);
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.al-slot-btn.al-slot-active,
+.al-slot-btn[aria-pressed="true"] {
+  background: rgba(250, 204, 21, 0.26);
+  border-color: rgba(250, 204, 21, 0.92);
+  color: #fef08a;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.25);
+}
+.al-slot-save-btn {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: rgba(52, 211, 153, 0.78);
+  color: #a7f3d0;
+}
+.al-lantern-active,
+#btnQuickLantern[aria-pressed="true"],
+#btnToggleLanternGlow[aria-pressed="true"] {
+  background: rgba(245, 158, 11, 0.28);
+  border-color: rgba(250, 204, 21, 0.92);
+  color: #fef08a;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.28);
+}
+
+/* === v1.2.7 (Sprint 102): AL-127-01 1-Tap Teleport Beacons & AL-127-02 Live Material Swatch Previews === */
+.al-beacon-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+  align-self: flex-end;
+  max-width: calc(100vw - 28px);
+}
+.al-beacon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  max-height: 44px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.75);
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+.al-beacon-btn:hover {
+  border-color: rgba(56, 189, 248, 0.85);
+  transform: translateY(-1px);
+}
+.al-beacon-btn.al-beacon-active,
+.al-beacon-btn[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: rgba(125, 211, 252, 0.95);
+  color: #e0f2fe;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.34);
+}
+
+.al-piece-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.al-piece-swatch-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  font-size: 0.78rem;
+  line-height: 1.15;
+  text-align: left;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.al-piece-swatch {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(255, 255, 255, 0.48);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 1px 4px rgba(15, 23, 42, 0.35);
+  flex: 0 0 24px;
+  display: block;
+}
+.al-piece-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .al-beacon-bar {
+    position: fixed;
+    left: 14px;
+    top: 200px;
+    bottom: auto;
+    padding: 4px 6px;
+    gap: 5px;
+    z-index: 19;
+  }
+  .al-beacon-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    padding: 0 0 10px 0;
+    font-size: 0.96rem;
+  }
+  .al-beacon-label {
+    display: none;
+  }
+  .al-beacon-dist {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.56rem;
+    line-height: 1;
+    padding: 1px 4px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.88);
+    color: #7dd3fc;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .al-piece-palette-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .al-piece-swatch-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 8px;
+  }
+}
+
+
+/* === v1.2.8 (Sprint 103): AL-128-01 Cozy Audio Toggle (#btnAudioMute) & AL-128-02 Camera Reset (#btnCameraReset) + Postcard Frame Polish === */
+.al-cam-reset-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.al-cam-reset-btn:hover {
+  border-color: rgba(125, 211, 252, 0.95);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.32);
+}
+.al-cam-reset-btn:active {
+  transform: scale(0.94);
+}
+#btnAudioMute.al-sound-muted {
+  opacity: 0.78;
+  border-color: rgba(148, 163, 184, 0.45);
+}
+body.al-postcard-clean .al-beacon-bar,
+body.al-postcard-clean .al-quick-atmo-row,
+body.al-postcard-clean .al-hud-top-stack,
+body.al-postcard-clean .al-explore-controls,
+body.al-postcard-clean .al-gesture-hint-pill,
+body.al-postcard-clean .al-toast,
+body.al-postcard-clean .al-wardrobe-drawer,
+body.al-postcard-clean .al-camera-modal,
+body.al-postcard-clean .al-modal-backdrop {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+@media (max-width: 768px) {
+  .al-quick-atmo-row {
+    gap: 3px;
+  }
+  .al-sky-mood-pill {
+    gap: 1px;
+    padding: 2px;
+  }
+  .al-cam-reset-btn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+  }
+}
+
+/* === v1.2.9 (Sprint 104): AL-129-01 Compact Beacon Distance Badges === */
+.al-beacon-dist {
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.58);
+  color: #bae6fd;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+
+/* AL-130-02: 2-Tap Starter Island Blueprint Preset Pills (>=44px WCAG 2.1 AA touch target) */
+.al-island-preset-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-weight: 600;
+  border-color: rgba(56, 189, 248, 0.42);
+  transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.al-island-preset-btn[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: rgba(125, 211, 252, 0.9);
+  color: #f0f9ff;
+}
+
+/* === v1.4.6 (Sprint 106): AL-131-01 1-Tap Photo Mode & AL-131-02 Co-Op Emote Bar Polish === */
+.al-photo-mode-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+.al-photo-mode-btn:hover {
+  border-color: rgba(125, 211, 252, 0.95);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.32);
+}
+.al-photo-mode-btn[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+#btnPhotoMode:focus-visible,
+#btnPhotoSnap:focus-visible,
+#btnExitPhotoMode:focus-visible,
+#alEmoteBar button:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+.al-photo-mode-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom, 18px));
+  transform: translateX(-50%);
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
+}
+.al-photo-mode-bar[hidden] {
+  display: none !important;
+}
+.al-photo-bar-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 600;
+}
+body.al-photo-mode .al-hud-top-stack,
+body.al-photo-mode .al-explore-controls,
+body.al-photo-mode .al-gesture-hint-pill,
+body.al-photo-mode .al-wardrobe-drawer,
+body.al-photo-mode .al-camera-modal,
+body.al-photo-mode .al-modal-backdrop {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+body.al-postcard-clean .al-photo-mode-bar {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+.al-emote-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.al-emote-bar .al-opt-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+.al-emote-bar .al-opt-btn[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+}
+@media (max-width: 768px) {
+  .al-quick-atmo-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  .al-quick-atmo-row::-webkit-scrollbar {
+    display: none;
+  }
+  .al-photo-mode-btn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+  }
+}
+
+/* === v1.4.6 (Sprint 107): AL-132-01 #btnAudioMute Focus Parity & AL-132-02 Safe-DOM Toast Polish === */
+
+#alQuickAtmoRow button,
+#alEmoteBar button,
+#alPhotoModeBar button {
+  min-width: 44px;
+  min-height: 44px;
+}
+#btnAudioMute:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+#btnAudioMute[aria-pressed="false"] {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+}
+.al-toast-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.al-toast-badge {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #38bdf8;
+  flex: 0 0 7px;
+}
+.al-toast-msg {
+  color: #f8fafc;
+}
+
+.al-toast {
+  top: 148px;
+}
+@media (max-width: 768px) {
+  .al-toast {
+    top: 242px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+    border-radius: 16px;
+  }
+}
+
+
+/* === v1.4.6 (Sprint 108): AL-133-02 1-Tap Compact HUD Collapse Pill & Touch Clearance Polish === */
+html, body, .al-app-shell {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+.al-hud-collapse-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 600;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.76);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #f8fafc;
+  transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+.al-hud-collapse-btn:hover {
+  border-color: rgba(125, 211, 252, 0.95);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.34);
+}
+.al-hud-collapse-btn[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+#btnHudCollapse:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+.al-hud-nav,
+.al-telemetry-strip,
+.al-sky-mood-pill,
+.al-dpad-quick,
+.al-beacon-bar {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+body.al-hud-collapsed .al-hud-nav,
+body.al-hud-collapsed .al-telemetry-strip,
+body.al-hud-collapsed #alSkyMoodPillBar,
+body.al-hud-collapsed #btnQuickWeather,
+body.al-hud-collapsed #btnQuickPostcard,
+body.al-hud-collapsed #btnCameraReset,
+body.al-hud-collapsed #btnDismissGestureHint,
+body.al-hud-collapsed .al-dpad-quick,
+body.al-hud-collapsed #alBeaconBar {
+  display: none !important;
+}
+body.al-hud-collapsed .al-hud-top {
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  padding: 6px 10px;
+  gap: 8px;
+}
+body.al-hud-collapsed .al-brand-pill {
+  padding: 4px 10px;
+}
+body.al-hud-collapsed #alSoloStatusPill {
+  display: none !important;
+}
+body.al-hud-collapsed .al-toast {
+  top: 84px;
+}
+@media (max-width: 768px) {
+  .al-hud-collapse-btn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+  }
+  .al-hud-collapse-btn .al-hud-collapse-label {
+    display: none;
+  }
+  body.al-hud-collapsed .al-hud-top {
+    width: auto;
+    max-width: calc(100vw - 16px);
+  }
+  body.al-hud-collapsed .al-toast {
+    top: 96px;
+  }
+}
+
+
+/* === v1.4.6 (Sprint 109): AL-134-01 #btnCameraReset Focus/Touch Polish & AL-134-02 Blueprint Piece-Count Pills === */
+#btnCameraReset {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  touch-action: manipulation;
+  flex-shrink: 0;
+}
+#btnCameraReset:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+#alIslandBlueprintBar.al-dock-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#alIslandBlueprintBar .al-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#alIslandBlueprintBar .al-dock-btn:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+}
+.al-blueprint-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(125, 211, 252, 0.65);
+  color: #e0f2fe;
+  white-space: nowrap;
+}
+.al-tooltip-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 768px) {
+  #btnCameraReset {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+  }
+  #alIslandBlueprintBar.al-dock-bar {
+    gap: 6px;
+    overflow-x: hidden;
+  }
+  #alIslandBlueprintBar .al-dock-btn {
+    flex: 1 1 calc(50% - 6px);
+    min-height: 44px;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+  }
+}
+
+
+/* === v1.4.6 (Sprint 110): AL-135-01 1-Tap Compact Keybind Hint Pill (#btnControlsHint) & Safe-DOM Flyout Card === */
+.al-controls-hint-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.58);
+  color: #f0f9ff;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+.al-controls-hint-btn:hover {
+  border-color: rgba(125, 211, 252, 0.96);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.36);
+}
+.al-controls-hint-btn:active {
+  transform: scale(0.94);
+}
+.al-controls-hint-btn[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.30);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.48);
+}
+.al-controls-hint-btn:focus-visible,
+#btnCameraReset:focus-visible,
+#btnHudCollapse:focus-visible,
+#btnAudioMute:focus-visible,
+#btnPhotoMode:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+.al-controls-hint-card {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  z-index: 44;
+  width: min(232px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.90);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f8fafc;
+  pointer-events: auto;
+}
+.al-controls-hint-card[hidden] {
+  display: none !important;
+}
+.al-controls-hint-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+.al-controls-hint-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #e0f2fe;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.al-controls-hint-desc {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  line-height: 1.25;
+}
+body.al-postcard-clean .al-controls-hint-card,
+body.al-photo-mode .al-controls-hint-card {
+  display: none !important;
+  visibility: hidden !important;
+}
+@media (max-width: 768px) {
+  .al-controls-hint-btn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+  }
+  .al-controls-hint-card {
+    top: 112px;
+    right: 12px;
+    width: min(224px, calc(100vw - 24px));
+  }
+}
+
+/* === v1.4.6 (Sprint 111): AL-136-01 #btnPhotoWatermark & AL-136-02 #alControlsHintCard Bounds Polish === */
+#alPhotoModeBar {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+}
+#btnPhotoWatermark {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+#btnPhotoWatermark[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.30);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+#btnPhotoWatermark:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+.al-controls-hint-card {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  overflow-x: hidden;
+}
+@media (max-width: 768px) {
+  #alPhotoModeBar {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  #alPhotoModeBar .al-photo-bar-btn {
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 0.78rem;
+  }
+}
+
+
+/* === v1.4.6 (Sprint 112): AL-137-01 #btnMoteDensity & AL-137-02 #alToast Zero-Flicker Polish === */
+#btnMoteDensity {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  touch-action: manipulation;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+#btnMoteDensity[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.42);
+}
+#btnMoteDensity:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+.al-toast {
+  contain: layout style;
+  will-change: opacity, transform;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+}
+@media (max-width: 768px) {
+  #btnMoteDensity {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 0.74rem;
+  }
+}
+
+/* === v1.4.6 (Sprint 113): AL-138-02 Compact Live Island Piece Counter Badge (#alPieceCounter) === */
+#alPieceCounter,
+.al-piece-counter-badge {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+  flex: 0 0 auto;
+}
+@media (max-width: 768px) {
+  #alPieceCounter,
+  .al-piece-counter-badge {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+  }
+}
+
+
+/* AL-139-02: Undo Depth Indicator Badge (#alUndoBadge) & WCAG 2.2 >=44x44px Hit Target */
+.al-undo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+}
+.al-undo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(125, 211, 252, 0.55);
+  color: #f8fafc;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+
+/* === v1.4.6 (Sprint 115): AL-140-01 #btnComfortMotion & AL-140-02 Photo/Controls Focus Parity === */
+#btnComfortMotion,
+.al-comfort-motion-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  touch-action: manipulation;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+#btnComfortMotion[aria-pressed="true"],
+.al-comfort-motion-btn[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.42);
+}
+#btnComfortMotion:focus-visible,
+.al-comfort-motion-btn:focus-visible,
+#alPhotoModeBar .al-photo-bar-btn:focus-visible,
+#alControlsHintCard:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+#alPhotoModeBar .al-photo-bar-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (max-width: 768px) {
+  #btnComfortMotion,
+  .al-comfort-motion-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 0.74rem;
+  }
+}
+
+
+/* === v1.4.6 (Sprint 116): AL-141-01 Atmosphere Roving Focus Parity & AL-141-02 Status Chip WCAG AA Contrast + Mobile Safe-Area === */
+html,
+body,
+.al-app-shell {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+#alQuickAtmoRow button:focus-visible,
+#alSkyMoodPillBar button:focus-visible,
+.al-icon-mood-btn:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+/* AL-141-02: >=4.5:1 WCAG AA high-contrast dark-slate surfaces resilient against Noon sky luminance peaks */
+#alPieceCounter,
+.al-piece-counter-badge {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  border: 1.5px solid rgba(56, 189, 248, 0.72);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.45);
+}
+#btnUndoPiece,
+.al-undo-btn {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  border: 1.5px solid rgba(125, 211, 252, 0.62);
+}
+#alUndoBadge,
+.al-undo-badge {
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(125, 211, 252, 0.85);
+  color: #f8fafc;
+}
+#btnComfortMotion,
+.al-comfort-motion-btn {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+}
+#btnComfortMotion[aria-pressed="true"],
+.al-comfort-motion-btn[aria-pressed="true"] {
+  background: rgba(12, 74, 110, 0.95);
+  border-color: #38bdf8;
+  color: #f8fafc;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+/* AL-141-02: Mobile env(safe-area-inset-bottom) clearance preventing home-indicator collision */
+.al-explore-controls {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (max-width: 768px) {
+  .al-explore-controls {
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .al-wardrobe-drawer {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .al-photo-mode-bar {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+
+/* === v1.4.6 (Sprint 117): AL-142-01 #alEmoteBar Roving Focus & AL-142-02 Compact Hint Card Legend Sync === */
+#alEmoteBar button {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+#alEmoteBar button:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+#alControlsHintCard {
+  width: min(360px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px;
+}
+.al-controls-hint-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #f1f5f9;
+}
+.al-controls-hint-pair {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.al-controls-hint-pair .al-controls-hint-key {
+  min-width: auto;
+  padding: 2px 6px;
+  font-size: 0.74rem;
+}
+.al-controls-hint-pair .al-controls-hint-desc {
+  font-size: 0.79rem;
+  color: #e2e8f0;
+}
+.al-controls-hint-sep {
+  color: rgba(148, 163, 184, 0.78);
+  padding: 0 3px;
+  font-weight: 500;
+}
+@media (max-width: 768px) {
+  #alControlsHintCard {
+    width: min(340px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    right: 12px;
+  }
+}
+
+
+/* === v1.4.6 (Sprint 118): AL-143-01 Starter Blueprint Bar ARIA Roving Focus & AL-143-02 Photo/Mobile Polish === */
+#alBlueprintBar.al-blueprint-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+#alBlueprintBar .al-blueprint-btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  box-sizing: border-box;
+}
+#alBlueprintBar .al-blueprint-btn:focus-visible,
+#alIslandBlueprintBar .al-dock-btn:focus-visible,
+#alPhotoModeBar .al-photo-bar-btn:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25) !important;
+}
+#alPhotoModeBar .al-photo-bar-btn {
+  min-width: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+@media (max-width: 768px) {
+  #alBlueprintBar.al-blueprint-bar {
+    gap: 6px;
+    overflow-x: hidden;
+  }
+  #alBlueprintBar .al-blueprint-btn {
+    flex: 1 1 auto;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+  #alPhotoModeBar.al-photo-mode-bar {
+    max-width: calc(100vw - 16px);
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+  #alPhotoModeBar .al-photo-bar-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+}
+
+
+/* === v1.4.6 (Sprint 119): AL-144-01 Quick-Bar Toolbar Landmark, #38bdf8 :focus-visible Parity & AL-144-02 Touch Ergonomics === */
+#alQuickAtmoRow[role="toolbar"] {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#alQuickAtmoRow[role="toolbar"] button,
+#btnAudioMute,
+#btnComfortMotion,
+#btnMoteDensity,
+#btnCameraReset,
+#btnPhotoMode,
+#btnControlsHint {
+  min-width: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+  touch-action: manipulation;
+}
+#alQuickAtmoRow[role="toolbar"] button:focus-visible,
+#btnAudioMute:focus-visible,
+#btnComfortMotion:focus-visible,
+#btnMoteDensity:focus-visible,
+#btnCameraReset:focus-visible,
+#btnPhotoMode:focus-visible,
+#btnControlsHint:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+@media (max-width: 768px) {
+  #alQuickAtmoRow[role="toolbar"] {
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #alQuickAtmoRow[role="toolbar"]::-webkit-scrollbar {
+    display: none;
+  }
+  #alQuickAtmoRow[role="toolbar"] button {
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+}
+
+
+/* === v1.4.6 (Sprint 120): AL-145-01 #btnAudioMute & AL-145-02 #btnShowHud Restore Pill === */
+.al-show-hud-btn {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  right: 14px;
+  z-index: 46;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(56, 189, 248, 0.72);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.al-show-hud-btn[hidden] {
+  display: none !important;
+}
+#btnShowHud:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+body.al-hud-collapsed .al-toast {
+  top: calc(env(safe-area-inset-top, 0px) + 118px);
+}
+@media (max-width: 768px) {
+  .al-show-hud-btn {
+    top: calc(env(safe-area-inset-top, 0px) + 62px);
+    right: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px 12px;
+    max-width: calc(100vw - 20px);
+  }
+  body.al-hud-collapsed .al-toast {
+    top: calc(env(safe-area-inset-top, 0px) + 116px);
+  }
+}
+
+
+/* === v1.4.6 (Sprint 121): AL-146-01 Scene-Ready Live Region & AL-146-02 Mobile Quick-Action Touch-Action Manipulation Polish === */
+.al-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  pointer-events: none;
+}
+
+#alQuickAtmoRow,
+#alQuickAtmoRow button,
+.al-quick-atmo-row,
+.al-quick-atmo-row button,
+#alSkyMoodPillBar,
+#alSkyMoodPillBar button,
+.al-sky-mood-pill,
+.al-icon-mood-btn,
+#alEmoteBar,
+#alEmoteBar button,
+.al-emote-bar,
+.al-emote-bar .al-opt-btn,
+#alBlueprintBar,
+#alBlueprintBar button,
+.al-blueprint-bar,
+.al-blueprint-btn,
+#alIslandBlueprintBar,
+#alIslandBlueprintBar button,
+.al-dock-bar,
+.al-dock-btn,
+#btnShowHud,
+.al-photo-mode-bar,
+.al-photo-mode-bar button,
+.al-hud-nav button,
+.al-pill-btn,
+.al-opt-btn,
+.al-mini-btn {
+  touch-action: manipulation;
+}
+
+@media (max-width: 768px) {
+  #alQuickAtmoRow,
+  #alSkyMoodPillBar,
+  #alEmoteBar,
+  #alBlueprintBar,
+  #alIslandBlueprintBar {
+    gap: 6px;
+    max-width: 100%;
+    box-sizing: border-box;
+    touch-action: manipulation;
+  }
+  #alQuickAtmoRow button,
+  #alSkyMoodPillBar button,
+  #alEmoteBar button,
+  #alBlueprintBar button,
+  #alIslandBlueprintBar button {
+    min-width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    touch-action: manipulation;
+  }
+}
+
+
+/* === v1.4.13 (Sprint 122): AL-147-01 #alPieceCounter Tabular Numerals 0px Jitter & AL-147-02 Unified 2.5px #38bdf8 :focus-visible Parity === */
+#alPieceCounter,
+.al-piece-counter-badge {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  min-width: 84px;
+  box-sizing: border-box;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Prevent focus ring persistence on pointer click; reserve ring strictly for keyboard/gamepad :focus-visible */
+#alQuickAtmoRow button:focus:not(:focus-visible),
+#alSkyMoodPillBar button:focus:not(:focus-visible),
+#alBlueprintBar button:focus:not(:focus-visible),
+#alIslandBlueprintBar button:focus:not(:focus-visible),
+#alEmoteBar button:focus:not(:focus-visible),
+#alPhotoModeBar button:focus:not(:focus-visible),
+#btnPhotoMode:focus:not(:focus-visible),
+#btnAudioMute:focus:not(:focus-visible),
+#btnComfortMotion:focus:not(:focus-visible),
+#btnCameraReset:focus:not(:focus-visible),
+#btnControlsHint:focus:not(:focus-visible),
+#btnUndoPiece:focus:not(:focus-visible),
+#btnShowHud:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Unified 2.5px solid #38bdf8 :focus-visible ring with 2px offset across all 9 sandbox control overlay groups */
+#alSkyMoodPillBar button:focus-visible,
+.al-icon-mood-btn:focus-visible,
+#btnQuickSkyDawn:focus-visible,
+#btnQuickSkyDay:focus-visible,
+#btnQuickSkyGolden:focus-visible,
+#btnQuickSkyStarlight:focus-visible,
+#btnSkyDawn:focus-visible,
+#btnSkyNoon:focus-visible,
+#btnSkyGolden:focus-visible,
+#btnSkyStarlight:focus-visible,
+#alBlueprintBar button:focus-visible,
+.al-blueprint-btn:focus-visible,
+#alIslandBlueprintBar button:focus-visible,
+.al-dock-btn:focus-visible,
+#alEmoteBar button:focus-visible,
+.al-emote-bar button:focus-visible,
+#btnPhotoMode:focus-visible,
+#alPhotoModeBar button:focus-visible,
+.al-photo-bar-btn:focus-visible,
+#btnPhotoSnap:focus-visible,
+#btnPhotoWatermark:focus-visible,
+#btnExitPhotoMode:focus-visible,
+#btnAudioMute:focus-visible,
+#btnQuickWeather:focus-visible,
+#btnMoteDensity:focus-visible,
+#btnComfortMotion:focus-visible,
+.al-comfort-motion-btn:focus-visible,
+#btnToggleReducedMotion:focus-visible,
+#btnCameraReset:focus-visible,
+#btnResetCamera:focus-visible,
+#btnCamReset:focus-visible,
+#btnControlsHint:focus-visible,
+.al-controls-hint-btn:focus-visible,
+#alControlsHintCard:focus-visible,
+#btnDismissGestureHint:focus-visible,
+#btnUndoPiece:focus-visible,
+.al-undo-btn:focus-visible,
+#btnRedoPiece:focus-visible,
+#btnPlacePiece:focus-visible,
+#alQuickAtmoRow button:focus-visible,
+#alQuickAtmoRow[role="toolbar"] button:focus-visible,
+#btnHudCollapse:focus-visible,
+#btnShowHud:focus-visible,
+.al-pill-btn:focus-visible,
+.al-opt-btn:focus-visible,
+.al-mini-btn:focus-visible,
+.al-action-btn:focus-visible {
+  outline: 2.5px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  position: relative;
+  z-index: 4;
+}
+
+/* Guarantee zero focus-ring clipping against parent bar boundaries while preserving 0px horizontal overflow */
+#alQuickAtmoRow,
+#alSkyMoodPillBar,
+#alEmoteBar,
+#alBlueprintBar,
+#alIslandBlueprintBar,
+#alPhotoModeBar {
+  padding: 5px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+
+/* === v1.4.13 (Sprint 123): AL-148-01 #alUndoBadge Tabular Numerals & AL-148-02 #alControlsHintCard Contrast & Close Button Polish === */
+#alUndoBadge,
+.al-undo-badge {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  min-width: 50px;
+  box-sizing: border-box;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b1220;
+  color: #f8fafc;
+  border: 1px solid #38bdf8;
+}
+
+#btnUndoPiece[aria-disabled="true"] {
+  opacity: 0.78;
+  cursor: default;
+  border-color: rgba(148, 163, 184, 0.55);
+}
+
+#btnUndoPiece[aria-disabled="false"] {
+  opacity: 1;
+  cursor: pointer;
+  border-color: rgba(56, 189, 248, 0.85);
+}
+
+/* AL-148-02: High-contrast WCAG 2.2 AA (>=4.5:1) #alControlsHintCard across Noon, Dusk, Midnight & Overcast */
+#alControlsHintCard {
+  background: rgba(15, 23, 42, 0.97);
+  border: 1.5px solid #38bdf8;
+  color: #f8fafc;
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  z-index: 90;
+}
+
+@media (max-width: 768px) {
+  #alControlsHintCard {
+    top: 168px !important;
+    bottom: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    z-index: 90 !important;
+  }
+}
+
+.al-controls-hint-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+.al-controls-hint-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #f8fafc;
+}
+
+#btnCloseControlsHint,
+.al-controls-hint-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  background: #0b1220;
+  color: #f8fafc;
+  border: 1.5px solid #38bdf8;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  flex: 0 0 44px;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+#btnCloseControlsHint:hover,
+.al-controls-hint-close:hover {
+  background: #1e293b;
+  border-color: #7dd3fc;
+}
+
+#btnCloseControlsHint:focus:not(:focus-visible),
+.al-controls-hint-close:focus:not(:focus-visible) {
+  outline: none;
+}
+
+#btnCloseControlsHint:focus-visible,
+.al-controls-hint-close:focus-visible {
+  outline: 2.5px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+
+#alControlsHintCard kbd,
+#alControlsHintCard .al-controls-hint-key {
+  background: #0b1220;
+  color: #f8fafc;
+  border: 1.5px solid #38bdf8;
+  box-shadow: none;
+}
+
+#alControlsHintCard .al-controls-hint-desc {
+  color: #f1f5f9;
+}
+
+#alControlsHintCard .al-controls-hint-sep {
+  color: #94a3b8;
+}
+/* === v1.4.13 (Sprint 124): AL-149-01 OBS-AL-148-01 Desktop #alControlsHintCard Positioning & Clipping Fix & AL-149-02 Roving Focus Polish === */
+#alControlsHintCard {
+  background: rgba(15, 23, 42, 0.97);
+  border: 1.5px solid #38bdf8;
+  color: #f8fafc;
+  box-sizing: border-box;
+  z-index: 90;
+}
+
+@media (min-width: 769px) {
+  #alControlsHintCard {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 210px !important;
+    left: 24px !important;
+    right: auto !important;
+    max-width: 380px !important;
+    width: min(380px, calc(100vw - 48px)) !important;
+    transform: none !important;
+    overflow: visible !important;
+    z-index: 90 !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #alControlsHintCard {
+    position: fixed !important;
+    top: 270px !important;
+    bottom: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    transform: none !important;
+    overflow: visible !important;
+    z-index: 90 !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  #alControlsHintCard {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 210px !important;
+    left: 24px !important;
+    right: auto !important;
+    max-width: 380px !important;
+    width: min(380px, calc(100vw - 48px)) !important;
+    transform: none !important;
+    overflow: visible !important;
+    z-index: 90 !important;
+  }
+}
+
+#alControlsHintCard .al-controls-hint-header {
+  min-height: 48px;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#alControlsHintCard .al-controls-hint-title {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.25;
+}
+
+/* Preserve strict WCAG AAA 17.89:1 contrast (#0F172A bg / #F8FAFC text / #CBD5E1 border) */
+#alControlsHintCard kbd,
+#alControlsHintCard .al-controls-hint-key {
+  background: #0F172A;
+  color: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  box-shadow: none;
+}
+
+#btnCloseControlsHint,
+.al-controls-hint-close {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+/* AL-149-02: Zero horizontal document scrollbar bleed & CLS 0.000 on focus toggles */
+#alQuickAtmoRow,
+#alEmoteBar {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#alQuickAtmoRow button:focus-visible,
+#alEmoteBar button:focus-visible {
+  outline-offset: 2px !important;
+}
+
+/* === v1.4.13 (Sprint 125): AL-1410-01 #alToast Dedup Polish & AL-1410-02 Mobile Toolbar Bottom-Clearance & Safe-Area Audit === */
+#alToast,
+#alToast .al-toast-msg {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 769px) {
+  .al-wardrobe-drawer {
+    bottom: 38px;
+  }
+  .al-photo-mode-bar,
+  #alPhotoModeBar.al-photo-mode-bar {
+    bottom: 38px;
+  }
+}
+
+@media (max-width: 768px) {
+  .al-wardrobe-drawer {
+    bottom: calc(env(safe-area-inset-bottom, 16px) + 84px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 20px);
+  }
+  .al-photo-mode-bar,
+  #alPhotoModeBar.al-photo-mode-bar {
+    bottom: calc(env(safe-area-inset-bottom, 16px) + 84px);
+  }
+  #alQuickAtmoRow button,
+  #alEmoteBar button,
+  #alBlueprintBar button,
+  #btnCloseControlsHint {
+    min-width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+  #alQuickAtmoRow,
+  #alEmoteBar,
+  #alBlueprintBar,
+  #alControlsHintCard {
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+  }
+}
+
+/* === v1.4.13 (Sprint 126): AL-1411-01 & AL-1411-02 Sky Mood Contrast Backing Plate & Touch Target Polish === */
+#alSkyMoodPillBar,
+.al-sky-mood-pill {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.48);
+  color: #f8fafc;
+}
+#alSkyMoodPillBar .al-icon-mood-btn,
+.al-sky-preset-pill {
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.36);
+}
+#alSkyMoodPillBar .al-icon-mood-btn:hover,
+.al-sky-preset-pill:hover {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(56, 189, 248, 0.85);
+  color: #f8fafc;
+}
+#alSkyMoodPillBar .al-icon-mood-btn[aria-pressed="true"],
+#alSkyMoodPillBar .al-icon-mood-btn.al-mood-active,
+.al-sky-preset-pill[aria-pressed="true"] {
+  background: rgba(15, 23, 42, 0.90);
+  border-color: #facc15;
+  color: #fef08a;
+}
+#btnComfortMotion {
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+}
+#btnComfortMotion[aria-pressed="true"] {
+  background: rgba(15, 23, 42, 0.90);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+@media (max-width: 768px) {
+  #alSkyMoodPillBar button,
+  #alSkyMoodPillBar .al-icon-mood-btn,
+  .al-sky-preset-pill,
+  #btnComfortMotion {
+    min-width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+}
+
+/* === v1.4.13 (Sprint 127): AL-1412-01 #btnMoteDensity & AL-1412-02 #btnPhotoMode Focus Ring & Cooldown Feedback === */
+#btnPhotoMode {
+  min-width: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, opacity 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+#alQuickAtmoRow[role="toolbar"] #btnPhotoMode:focus-visible,
+#btnPhotoMode.al-photo-mode-btn:focus-visible,
+#btnPhotoMode:focus-visible {
+  outline: 2.5px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.30) !important;
+  position: relative;
+  z-index: 5;
+}
+#btnPhotoMode[aria-disabled="true"],
+#btnPhotoSnap[aria-disabled="true"],
+#btnQuickPostcard[aria-disabled="true"],
+.al-snapshot-cooldown {
+  opacity: 0.62;
+  cursor: progress;
+  border-color: rgba(56, 189, 248, 0.85) !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), inset 0 0 8px rgba(56, 189, 248, 0.25) !important;
+}
+#btnMoteDensity {
+  min-width: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+#btnMoteDensity[data-mote-density="rich"] {
+  background: rgba(56, 189, 248, 0.34);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.50);
+}
+#btnMoteDensity[data-mote-density="low"] {
+  background: rgba(15, 23, 42, 0.78);
+  border-color: rgba(148, 163, 184, 0.55);
+  color: #e2e8f0;
+  box-shadow: none;
+}
+
+
+/* === v1.5.1 (Sprint 129): AL-1414-01 #btnUndoPiece Shortcut Metadata & AL-1414-02 Virtual Joystick & Orbit/Zoom ARIA & Touch-Action Polish === */
+.al-stick-cluster {
+  touch-action: none;
+}
+#alStickMove,
+.al-joystick-pad,
+#alStickMoveKnob,
+.al-joystick-knob {
+  touch-action: none !important;
+  -webkit-touch-callout: none;
+}
+#alStickMove:focus-visible {
+  outline: 2.5px solid #38bdf8;
+  outline-offset: 2px;
+}
+.al-dpad-quick {
+  touch-action: none;
+  flex-wrap: nowrap;
+}
+#btnOrbitLeft,
+#btnOrbitRight,
+#btnZoomOut,
+#btnZoomIn {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: none;
+}
+#btnOrbitLeft:focus-visible,
+#btnOrbitRight:focus-visible,
+#btnZoomOut:focus-visible,
+#btnZoomIn:focus-visible {
+  outline: 2.5px solid #38bdf8;
+  outline-offset: 2px;
+}
+@media (max-width: 430px) {
+  .al-stick-cluster {
+    max-width: calc(100vw - 20px);
+  }
+  .al-dpad-quick {
+    gap: 4px;
+    max-width: 100%;
+  }
+  #btnOrbitLeft,
+  #btnOrbitRight,
+  #btnZoomOut,
+  #btnZoomIn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 7px;
+    font-size: 0.72rem;
+  }
+}
+
+/* === v1.5.1 (Sprint 130): AL-1415-01 #alBlueprintBar ARIA Selection & Piece-Count Badge Polish + AL-1415-02 #alToast Containment === */
+#alBlueprintBar .al-blueprint-btn {
+  min-width: 44px;
+  min-height: 44px;
+  gap: 6px;
+  touch-action: manipulation;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+#alBlueprintBar .al-blueprint-btn[aria-pressed="true"],
+#alBlueprintBar .al-blueprint-btn.is-selected {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.55);
+}
+#alBlueprintBar .al-blueprint-btn:focus-visible {
+  outline: 2.5px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+#alBlueprintBar .al-blueprint-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #e0f2fe;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#alToast {
+  max-width: min(420px, calc(100vw - 24px));
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  contain: layout style;
+}
+
+
+/* === v1.5.1 (Sprint 131): AL-1416-01 #btnAudioMute ARIA/Focus Parity & AL-1416-02 Sky Transition Reduced-Motion Polish === */
+#btnAudioMute,
+#btnAudioMute.al-sound-btn {
+  min-width: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+  touch-action: manipulation;
+}
+#btnAudioMute:focus-visible {
+  outline: 2.5px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #alSkyMoodPillBar button,
+  .al-sky-preset-pill,
+  #btnAudioMute {
+    transition: none !important;
+  }
+}
+
+/* === v1.5.1 (Sprint 132): AL-1510-01 Ultra Realism 1-Tap Graphics Toggle (#btnUltraRealism) === */
+#btnUltraRealism,
+.al-ultra-realism-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  touch-action: manipulation;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+#btnUltraRealism[aria-pressed="true"],
+.al-ultra-realism-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.34), rgba(16, 185, 129, 0.32));
+  border-color: #38bdf8;
+  color: #f0f9ff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+}
+#btnUltraRealism:focus-visible,
+.al-ultra-realism-btn:focus-visible {
+  outline: 2.5px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #btnUltraRealism,
+  .al-ultra-realism-btn {
+    transition: none !important;
+  }
 }
